@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useHub, HubHandoffPayload, HubSceneItem } from "@/context/HubContext";
 import { DepartmentHandoffBar } from "@/components/hub/DepartmentHandoffBar";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   saveEmbeddedFile,
@@ -788,6 +789,21 @@ export default function AffiliateStudioPage() {
 
   return (
     <div className="space-y-6 pb-12">
+      {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="affiliate"
+        studioName="ShopClip Studio (ปักตะกร้า)"
+        currentTitle={payload?.title || productName}
+        currentTopic={productName}
+        currentAspectRatio={aspectRatio}
+        currentScenes={payload?.scenes || []}
+        onSelectSavedProject={(proj) => {
+          setPayload(proj.payload);
+          setProductName(proj.payload.productInfo?.productName || proj.title);
+          showToast(`โหลดคลิป "${proj.title}" เข้าสตูดิโอเรียบร้อย!`, "success");
+        }}
+      />
+
       {/* Top Department Header — Warm Editorial Palette (#FAF9F5 / Beeswax #FBEFC5 / Red-Orange #F71C25) */}
       <section
         className="rounded-2xl border border-amber-300/80 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-5"
@@ -801,7 +817,7 @@ export default function AffiliateStudioPage() {
                 style={{ backgroundColor: "#FBEFC5", color: "#9A3412" }}
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
-                <span>PKShortClips Studio · CineBoard 4.0 (Chat 88c0f026)</span>
+                <span>ShopClip Studio · CineBoard 4.0</span>
               </div>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-bold">
                 <HardDrive className="w-3.5 h-3.5" />
@@ -809,7 +825,7 @@ export default function AffiliateStudioPage() {
               </span>
             </div>
             <h1 className="text-2xl font-extrabold text-stone-900 tracking-tight">
-              สตูดิโอทำคลิปสั้นไวรัล & ปักตะกร้า (Dual-Mode 9:16 Video / 4:5 Photo Set)
+              ShopClip Studio — สตูดิโอทำคลิปสั้นไวรัล & ปักตะกร้า (9:16 Video / 4:5 Photo Set)
             </h1>
             <p className="text-xs sm:text-sm text-stone-600">
               รองรับสูงสุด 50 ช็อตต่อเนื่อง · ล็อกคำลงท้ายเดี่ยว (ครับ หรือ ค่ะ ห้ามปนกัน) · แนบรูปสินค้า + รูปนางแบบล็อกความต่อเนื่อง · คัดลอก Single Master Prompt ที่ซิงค์กับทุกช็อตแบบเรียลไทม์

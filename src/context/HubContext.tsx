@@ -17,6 +17,7 @@ export interface HubSceneItem {
   isVocal?: boolean;
   lyricLine?: string;
   imageUrl?: string;
+  videoUrl?: string;
   audioUrl?: string;
 }
 
@@ -60,13 +61,15 @@ export interface HubHandoffPayload {
 export interface HubProjectRecord {
   id: string;
   title: string;
-  department: "os" | "affiliate" | "short-film" | "mv-studio" | "subtitles" | "downloader" | "commercial" | "skills-hub" | string;
+  department: "os" | "brain" | "affiliate" | "short-film" | "mv-studio" | "subtitles" | "downloader" | "commercial" | "skills-hub" | string;
   departmentLabel: string;
   aspectRatio: "9:16" | "16:9";
   payload: HubHandoffPayload;
   createdAt: string;
   updatedAt: string;
 }
+
+export type VaultProjectItem = HubProjectRecord;
 
 export interface CustomDepartmentItem {
   id: string;
@@ -100,102 +103,101 @@ export interface CoreDepartmentMeta {
 export const CORE_DEPARTMENTS: CoreDepartmentMeta[] = [
   {
     id: "os",
-    name: "AI Content OS (ศูนย์คิดคอนเทนต์ & สคริปต์กลาง)",
-    shortName: "หน้าหลัก OS",
-    sublabel: "คิดไอเดีย · เขียนสคริปต์ · แยกฉาก · ส่งต่อทุกแผนก",
+    name: "Nova Brain (สมองกลคิดคอนเทนต์ & สคริปต์กลาง)",
+    shortName: "Nova Brain",
+    sublabel: "คิดไอเดีย · เขียนสคริปต์ · แยกฉาก · ส่งต่อทุกสตูดิโอ",
     chatOrigin: "c3b20788-9a57-46ac-80b6-fe2624d32ffc",
-    href: "/",
-    badge: "OS BRAIN",
+    href: "/brain",
+    badge: "NOVA BRAIN",
     accentColor: "text-emerald-600",
     bgLight: "bg-emerald-50",
     borderLight: "border-emerald-200",
-    description: "สมองกลกลางสำหรับคิดคอนเทนต์ วาง Hook 3 วินาทีแรก เขียนบทพากย์ไทย 100% แยกฉาก Visual Prompt (EN) แล้วกดส่งต่อไปยังแผนกต่างๆ ในคลิกเดียว",
-    capabilities: ["คิดสคริปต์ & Hook 3 วิ", "แยกฉาก Prompt อังกฤษ", "13 แบรนด์ & สินค้าทั่วไป", "ส่งต่อข้ามแผนกใน 1 คลิก"]
+    description: "สมองกลกลางสำหรับคิดคอนเทนต์ วาง Hook 3 วินาทีแรก เขียนบทพากย์ไทย 100% แยกฉาก Visual Prompt (EN) แล้วกดส่งต่อไปยังสตูดิโอต่างๆ ในคลิกเดียว",
+    capabilities: ["คิดสคริปต์ & Hook 3 วิ", "แยกฉาก Prompt อังกฤษ", "ล็อกคำลงท้าย ครับ/ค่ะ", "ส่งต่อข้ามสตูดิโอใน 1 คลิก"]
   },
   {
     id: "affiliate",
-    name: "คลิปขายของ & ปักตะกร้า (Affiliate & ShortClips)",
-    shortName: "ขายของ/ปักตะกร้า",
+    name: "ShopClip Studio (คลิปขายของ & ปักตะกร้า)",
+    shortName: "ShopClip ปักตะกร้า",
     sublabel: "สูตร 5-Shot ปิดการขาย · วิเคราะห์รูปสินค้า · 72 สูตรลับ",
     chatOrigin: "88c0f026-d4a2-4656-abd9-efbee56aa4b9",
     href: "/affiliate",
-    badge: "SHOP & VIRAL",
+    badge: "SHOPCLIP",
     accentColor: "text-orange-600",
     bgLight: "bg-orange-50",
     borderLight: "border-orange-200",
-    description: "สตูดิโอทำคลิปปักตะกร้า TikTok Shop / Shopee / Reels พร้อมสูตร Viral คอมเมดี้ วิเคราะห์ภาพสินค้าจริงด้วย AI Vision และคลัง 72 Master Prompts",
-    capabilities: ["สูตรปักตะกร้า 5-8 ช็อต", "คลัง 72 สูตรลับขายดี", "วิเคราะห์รูปสินค้า AI", "พากย์เสียงขายของ ElevenLabs"]
+    description: "สตูดิโอทำคลิปปักตะกร้า TikTok Shop / Shopee / Reels พร้อมสูตร Viral คอมเมดี้ วิเคราะห์ภาพสินค้าจริงด้วย AI Vision และคลัง Master Prompts",
+    capabilities: ["สูตรปักตะกร้า 4-50 ช็อต", "คลังสูตรลับขายดี", "ฝังรูปสินค้า + นางแบบ", "พากย์เสียงขายของ ElevenLabs"]
   },
   {
     id: "short-film",
-    name: "ทำหนังสั้น & ซีรีส์ AI (PKFLOW Pro Film Studio)",
-    shortName: "ทำหนังสั้น",
-    sublabel: "Film Bible · ล็อกหน้าตัวละคร · 3-Act Storyboard",
+    name: "CineSeries Studio (ทำหนังสั้น & ซีรีส์หลายตอน)",
+    shortName: "CineSeries หนังสั้น",
+    sublabel: "ซีรีส์ 1-10 ตอน · ล็อกหน้าตัวละคร · 3-Act Storyboard",
     chatOrigin: "9b806395-9a22-4fe2-a7f0-7ab0c2231c6c",
     href: "/short-film",
-    badge: "PRO FILM",
+    badge: "CINESERIES",
     accentColor: "text-amber-600",
     bgLight: "bg-amber-50",
     borderLight: "border-amber-200",
-    description: "กำกับหนังสั้นและละครสั้น AI ครบวงจร วางโครงเรื่อง 3-4 องก์ ล็อกหน้าตาและชุดตัวละคร (Character Consistency) พร้อมมุมกล้องภาพยนตร์ส่งเข้า Google Flow",
-    capabilities: ["ล็อกหน้าตัวละคร (Entity Lock)", "โครงเรื่อง 3 องก์ & Film Bible", "มุมกล้อง FlowKit Camera", "ส่งออก Google Flow JSON"]
+    description: "กำกับหนังสั้นและละครสั้น AI ครบวงจร วางโครงเรื่อง 3-4 องก์ ล็อกหน้าตาและชุดตัวละคร (Character Consistency) พร้อมมุมกล้องภาพยนตร์",
+    capabilities: ["ล็อกหน้าตัวละคร (Entity Lock)", "โครงเรื่อง 1-10 EP ต่อเนื่อง", "ล็อกเสียงพากย์ประจำตัว", "ตัดคลิปในเว็บ / ส่งออก Flow"]
   },
   {
     id: "mv-studio",
-    name: "ทำ MV เพลง & ซิงค์เนื้อร้อง (MV Creator v5.1)",
-    shortName: "ทำ MV เพลง",
+    name: "BeatVerse Studio (ทำ MV เพลง & คาราโอเกะ)",
+    shortName: "BeatVerse ทำ MV",
     sublabel: "แตกฉากจากเนื้อเพลง · ล็อกหน้านักร้อง · ซับคาราโอเกะ",
     chatOrigin: "ea01f6c5-fe7a-43aa-8239-df35eb811ebd",
     href: "/mv-studio",
-    badge: "MV & KARAOKE",
+    badge: "BEATVERSE",
     accentColor: "text-purple-600",
     bgLight: "bg-purple-50",
     borderLight: "border-purple-200",
-    description: "สร้างมิวสิกวิดีโอจากไฟล์เพลงและเนื้อร้อง แตกฉากอัตโนมัติ 12-29 ฉาก (Lip-Sync + B-Roll) คุมคาแรคเตอร์นักร้องเดี่ยว พร้อมระบบซิงค์ซับคาราโอเกะแบบง่าย",
-    capabilities: ["แตกฉากจากเนื้อเพลงอัตโนมัติ", "Character Sheet นักร้อง", "2-Beat Lip-Sync & Story", "ซิงค์ซับคาราโอเกะ 1 คลิก"]
+    description: "สร้างมิวสิกวิดีโอจากไฟล์เพลงและเนื้อร้อง แตกฉากอัตโนมัติ (Lip-Sync + B-Roll) คุมคาแรคเตอร์นักร้องเดี่ยว พร้อมระบบซิงค์ซับคาราโอเกะ",
+    capabilities: ["แตกฉากจากเนื้อเพลงอัตโนมัติ", "ครอป Character Sheet 4 มุม", "สลับฉากร้อง & แสดงเนื้อเรื่อง", "ซับคาราโอเกะ หรือ No-Sub"]
   },
   {
     id: "subtitles",
-    name: "ซับอัตโนมัติ & ตัดเสียงเงียบ (Auto Edit Kit Pro)",
-    shortName: "ซับอัตโนมัติ",
-    sublabel: "ถอดเสียงไทยเป๊ะ · Safe-Zone 24 ตัว · พรีวิว 9:16",
+    name: "AutoCut & Sub Tool (ตัดเงียบ & ซับอัตโนมัติ)",
+    shortName: "AutoCut ทำซับ",
+    sublabel: "ถอดเสียงไทยเป๊ะ · ตัดช่วงเงียบ · เรนเดอร์ฝังซับ MP4",
     chatOrigin: "a964252b-1bcc-4404-a3eb-a411d29e8137",
     href: "/subtitles",
-    badge: "SUBTITLE PRO",
+    badge: "AUTOCUT TOOL",
     accentColor: "text-blue-600",
     bgLight: "bg-blue-50",
     borderLight: "border-blue-200",
-    description: "ถอดเสียงซับไตเติลภาษาไทยด้วย Groq Whisper v3 & ElevenLabs Scribe ป้องกันคำลงท้ายตกหล่น (ค่ะ/ครับ/บาท) วัด Safe-Zone 24 ตัวอักษร พรีวิวจอ Titanium 9:16",
-    capabilities: ["ถอดเสียง Groq/ElevenLabs", "กันคำตกหล่น + Safe-Zone 24 ตัว", "จอมอนิเตอร์ 9:16 คาราโอเกะ", "ส่งออก SRT / VTT / ASS / CapCut"]
+    description: "เครื่องมือตัดช่วงเงียบและถอดเสียงซับไตเติลภาษาไทยด้วย ElevenLabs Scribe & Whisper v3 แก้คำ แบ่งครึ่ง รวมบรรทัด เรนเดอร์ฝังซับลง MP4 และส่งเข้า CapCut",
+    capabilities: ["ถอดเสียง ElevenLabs / Whisper", "ตัดช่วงเงียบอัตโนมัติ", "จอมอนิเตอร์ 9:16 คาราโอเกะ", "บันทึก MP4 / SRT / CapCut"]
   },
   {
     id: "downloader",
-    name: "โหลดคลิป & แปลงไฟล์สื่อ (PK Media Toolkit)",
-    shortName: "โหลดคลิป/แปลงไฟล์",
+    name: "MediaFetch Tool (โหลดคลิป & แปลงไฟล์มีเดีย)",
+    shortName: "MediaFetch โหลดคลิป",
     sublabel: "โหลด YouTube/TikTok/FB/IG · แยกเสียง MP3 · แปลงไฟล์",
     chatOrigin: "c2c37810-d1a7-4dcc-8f31-b6d0aeef5bc9",
     href: "/downloader",
-    badge: "MEDIA TOOLKIT",
+    badge: "MEDIAFETCH TOOL",
     accentColor: "text-teal-600",
     bgLight: "bg-teal-50",
     borderLight: "border-teal-200",
-    description: "ดาวน์โหลดวิดีโอและเสียงความคมชัดต้นฉบับจาก YouTube, TikTok, Facebook, IG Reels พร้อมแยกเสียง MP3/WAV ส่งต่อไปทำซับอัตโนมัติหรือทำ MV ได้ทันที",
-    capabilities: ["โหลดคลิปทุกแพลตฟอร์ม", "แยกเสียง MP3 / WAV ในตัว", "จัดการ Cookies.txt", "ส่งไฟล์ไปแผนกทำซับ/MV ทันที"],
-    externalCloudUrl: "https://pk-media-toolkit.onrender.com"
+    description: "เครื่องมือดาวน์โหลดวิดีโอและเสียงความคมชัดต้นฉบับจาก YouTube, TikTok, Facebook, IG Reels พร้อมแปลงไฟล์และตัดช่วงเวลาด้วย FFmpeg",
+    capabilities: ["โหลดคลิปหลายลิงก์/เพลย์ลิสต์", "แปลงไฟล์ MP4/MP3 + ตัดเวลา", "ฝัง Cookies.txt ถาวร", "ส่งไฟล์ไปทำซับ/MV ทันที"]
   },
   {
     id: "commercial",
-    name: "วิดีโอโฆษณา & พากย์เสียง AI (Commercial Studio)",
-    shortName: "วิดีโอโฆษณา",
-    sublabel: "Universal Topic Lock · พากย์ไทย 6 เสียง · Google Flow",
+    name: "AdMaster Studio (โฆษณาแบรนด์พรีเมียม)",
+    shortName: "AdMaster โฆษณา",
+    sublabel: "Universal Topic Lock · พากย์ไทย 6 เสียง · รวมคลิป MP4",
     chatOrigin: "c3b20788-9a57-46ac-80b6-fe2624d32ffc",
     href: "/commercial",
-    badge: "COMMERCIAL",
+    badge: "ADMASTER",
     accentColor: "text-emerald-700",
     bgLight: "bg-emerald-50",
     borderLight: "border-emerald-300",
-    description: "สตูดิโอผลิตโฆษณาหลายฉากพร้อมระบบ Universal Topic Lock (สั่งอาหารคลีนได้อาหารคลีน 100%) พากย์เสียงไทย ElevenLabs รายฉาก และส่งเข้า Google Flow",
-    capabilities: ["Topic Lock 100% ไม่หลอนรูป", "พากย์ไทย ElevenLabs รายฉาก", "แนบรูปอ้างอิง 3 ช่อง", "Master Directive v16"]
+    description: "สตูดิโอผลิตโฆษณาหลายฉากพร้อมระบบ Universal Topic Lock พากย์เสียงไทย ElevenLabs รายฉาก และรวมคลิปวิดีโอ MP4 ในหน้าเว็บ",
+    capabilities: ["Topic Lock 100% ไม่หลอนรูป", "พากย์ไทย ElevenLabs รายฉาก", "แนบรูปอ้างอิง 3 ช่อง", "ตัดรวมคลิป MP4 ในเว็บ"]
   },
   {
     id: "skills-hub",

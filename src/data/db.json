@@ -1839,7 +1839,20 @@
     }
   ],
   "workflow_runs": [],
-  "ai_generations": [],
+  "ai_generations": [
+    {
+      "id": "gen-1796006993828",
+      "model": "gemini-3-flash-preview",
+      "workflow": "Easy AI Pro Commercial Content Creator",
+      "prompt_tokens": 2517,
+      "completion_tokens": 2604,
+      "total_tokens": 5901,
+      "latency_ms": 19945,
+      "status": "SUCCESS",
+      "cost_usd": 0.001,
+      "timestamp": "2026-11-30T02:49:53.828Z"
+    }
+  ],
   "audit_logs": [
     {
       "id": "audit-1789975578948",

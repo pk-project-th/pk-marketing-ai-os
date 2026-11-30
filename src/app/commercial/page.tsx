@@ -42,6 +42,7 @@ import {
 import { useBrand } from "@/context/BrandContext";
 import { ContentIdea } from "@/types";
 import { SceneData, ReferenceAssetGuide } from "@/app/api/ai/commercial/route";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
 
 // Curated ElevenLabs voices for Thai & Commercial narration
 const CURATED_VOICES = [
@@ -1265,17 +1266,35 @@ function CommercialStudioContent() {
         </div>
       )}
 
+      {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="commercial"
+        studioName="AdMaster Studio (โฆษณาแบรนด์)"
+        currentTitle={productName || "แคมเปญโฆษณาแบรนด์"}
+        currentTopic={productName}
+        currentAspectRatio={aspectRatio === "1:1" ? "9:16" : aspectRatio}
+        currentVideoUrl={mergedVideoResult?.videoUrl}
+        currentScenes={scenes.map((s) => ({
+          sceneNumber: s.sceneNumber,
+          title: s.shotType,
+          voiceoverThai: s.thaiVoiceover,
+          onScreenText: s.onScreenTextTh,
+          visualPromptEn: s.visualPromptEn,
+          durationSec: s.durationSec
+        }))}
+      />
+
       {/* TOP HEADER */}
       <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300">
-              COMMERCIAL VIDEO STUDIO · GOOGLE FLOW & ELEVENLABS
+              ADMASTER STUDIO · COMMERCIAL VIDEO & ELEVENLABS
             </span>
-            <span className="text-xs text-slate-500 font-medium">ระบบผลิตวิดีโอโฆษณาครบวงจร · ล็อกเสียงพากย์ตรงคลิป 100%</span>
+            <span className="text-xs text-slate-500 font-medium">ระบบผลิตวิดีโอโฆษณาครบวงจร · ล็อกหัวข้อ & เสียงพากย์ตรงคลิป 100%</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Commercial Video Studio
+            AdMaster Studio — สตูดิโอโฆษณาแบรนด์พรีเมียม
           </h1>
           <p className="text-xs text-slate-600 font-medium leading-relaxed">
             บรีฟไอเดีย ➔ เจนสตอรี่บอร์ด ➔ สร้างเสียงพากย์ AI ล็อกเวลาตรงเป๊ะ ➔ คัดลอก Master Directive ไปรันใน Google Flow จบครบในที่เดียว

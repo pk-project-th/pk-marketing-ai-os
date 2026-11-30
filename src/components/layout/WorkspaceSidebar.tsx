@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  LayoutDashboard,
   Sparkles,
   Subtitles,
   Download,
@@ -19,7 +20,9 @@ import {
   Cloud,
   ShieldCheck,
   X,
-  Layers
+  Layers,
+  Send,
+  Wrench
 } from "lucide-react";
 import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -46,94 +49,115 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   const [syncing, setSyncing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const CORE_APPS = [
+  // Category 1: Core Overview & AI Content Brain (Separated cleanly)
+  const CORE_OS_MENU = [
     {
-      id: "os",
-      step: "OS",
-      label: "หน้า OS คิดคอนเทนต์ & สคริปต์",
-      sublabel: "คิดบท · แยกฉาก · ส่งต่อไปทุกแอพ",
+      id: "overview",
+      badge: "HUB",
+      label: "Nova Overview (หน้ารวม)",
+      sublabel: "ภาพรวมช่อง · สถิติคลิป · ติดตามงาน",
       href: "/",
+      icon: LayoutDashboard,
+      activeBg: "bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20",
+      iconColor: "text-cyan-400"
+    },
+    {
+      id: "brain",
+      badge: "AI",
+      label: "Nova Brain (คิดคอนเทนต์)",
+      sublabel: "คิดไอเดีย · เขียนบท · ส่งเข้าสตูดิโอ",
+      href: "/brain",
       icon: Sparkles,
-      accent: "bg-emerald-600 text-white",
       activeBg: "bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/20",
-      iconColor: "text-emerald-500"
-    },
+      iconColor: "text-emerald-400"
+    }
+  ];
+
+  // Category 2: 4 Main Creative Studios + Director Skills
+  const CREATIVE_STUDIOS_MENU = [
     {
-      id: "subtitles",
-      step: "01",
-      label: "PK Auto Edit Kit (ซับอัตโนมัติ)",
-      sublabel: "ตัดเดดแอร์ · ซับคาราโอเกะ · เรนเดอร์ MP4",
-      href: "/subtitles",
-      icon: Subtitles,
-      accent: "bg-blue-600 text-white",
-      activeBg: "bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/20",
-      iconColor: "text-blue-500"
-    },
-    {
-      id: "downloader",
-      step: "02",
-      label: "PK โหลดลิงก์ & แปลงไฟล์",
-      sublabel: "โหลด YouTube/TikTok/FB · แปลงไฟล์",
-      href: "/downloader",
-      icon: Download,
-      accent: "bg-teal-600 text-white",
-      activeBg: "bg-teal-600 text-white border-teal-500 shadow-md shadow-teal-600/20",
-      iconColor: "text-teal-500"
+      id: "affiliate",
+      badge: "01",
+      label: "ShopClip Studio (ปักตะกร้า)",
+      sublabel: "คลิปสั้นขายของ 9:16 · เซ็ตภาพ 4:5",
+      href: "/affiliate",
+      icon: ShoppingBag,
+      activeBg: "bg-[#F71C25] text-white border-red-500 shadow-md shadow-red-600/20",
+      iconColor: "text-orange-400"
     },
     {
       id: "short-film",
-      step: "03",
-      label: "PKFLOW PRO FILM (ทำหนังสั้น)",
-      sublabel: "หลาย EP · ล็อกหน้า & เสียงตัวละคร",
+      badge: "02",
+      label: "CineSeries Studio (หนังสั้น)",
+      sublabel: "ซีรีส์ 1-10 ตอน · ล็อกหน้า & เสียงพากย์",
       href: "/short-film",
       icon: Film,
-      accent: "bg-amber-500 text-slate-950",
       activeBg: "bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20",
-      iconColor: "text-amber-500"
+      iconColor: "text-amber-400"
     },
     {
       id: "mv-studio",
-      step: "04",
-      label: "MV Creator Pro v5.3 (ทำ MV)",
-      sublabel: "แนบเพลง & รูป 4-7 มุม · สลับร้อง/แสดง",
+      badge: "03",
+      label: "BeatVerse Studio (ทำ MV เพลง)",
+      sublabel: "แนบเพลง · ครอป 4 มุม · ร้องสลับเนื้อเรื่อง",
       href: "/mv-studio",
       icon: Music,
-      accent: "bg-purple-600 text-white",
       activeBg: "bg-purple-600 text-white border-purple-500 shadow-md shadow-purple-600/20",
-      iconColor: "text-purple-500"
-    },
-    {
-      id: "affiliate",
-      step: "05",
-      label: "PKShortClips (ขายของ/ปักตะกร้า)",
-      sublabel: "สตอรี่บอร์ดขายของ · สูตร Viral · ภาพร่าง",
-      href: "/affiliate",
-      icon: ShoppingBag,
-      accent: "bg-[#F71C25] text-white",
-      activeBg: "bg-[#F71C25] text-white border-red-500 shadow-md shadow-red-600/20",
-      iconColor: "text-[#F71C25]"
+      iconColor: "text-purple-400"
     },
     {
       id: "commercial",
-      step: "06",
-      label: "Commercial Studio (โฆษณา Flow)",
-      sublabel: "3 รูปอ้างอิง · Topic Lock · พากย์ไทย",
+      badge: "04",
+      label: "AdMaster Studio (โฆษณาแบรนด์)",
+      sublabel: "แนบ 3 รูปอ้างอิง · ล็อกหัวข้อ · พากย์ไทย",
       href: "/commercial",
       icon: Video,
-      accent: "bg-emerald-700 text-white",
       activeBg: "bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-700/20",
-      iconColor: "text-emerald-500"
+      iconColor: "text-emerald-400"
     },
     {
       id: "skills-hub",
-      step: "07",
-      label: "สกิลผู้กำกับพิเศษ & +เพิ่มแอพใหม่",
-      sublabel: "ส่งมอบรถ · โชว์รูม 6 จังหวะ · ขยายอนาคต",
+      badge: "05",
+      label: "Director Skills (สกิลผู้กำกับ)",
+      sublabel: "ส่งมอบรถ · โชว์รูม · เพิ่มสตูดิโอใหม่",
       href: "/skills-hub",
       icon: Wand2,
-      accent: "bg-indigo-600 text-white",
       activeBg: "bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/20",
-      iconColor: "text-indigo-500"
+      iconColor: "text-indigo-400"
+    }
+  ];
+
+  // Category 3: Tools & Utilities (Placed at bottom as requested!)
+  const TOOLS_MENU = [
+    {
+      id: "subtitles",
+      badge: "TOOL 1",
+      label: "AutoCut & Sub (ตัดเงียบ/ทำซับ)",
+      sublabel: "ตัดเดดแอร์ · ซับคาราโอเกะ · เรนเดอร์ MP4",
+      href: "/subtitles",
+      icon: Subtitles,
+      activeBg: "bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/20",
+      iconColor: "text-blue-400"
+    },
+    {
+      id: "downloader",
+      badge: "TOOL 2",
+      label: "MediaFetch (โหลดคลิป/แปลงไฟล์)",
+      sublabel: "โหลด TikTok/YT/FB · แปลงไฟล์ FFmpeg",
+      href: "/downloader",
+      icon: Download,
+      activeBg: "bg-teal-600 text-white border-teal-500 shadow-md shadow-teal-600/20",
+      iconColor: "text-teal-400"
+    },
+    {
+      id: "publisher",
+      badge: "MCP",
+      label: "Social AutoPilot (โพสต์อัตโนมัติ)",
+      sublabel: "ตั้งเวลาโพสต์ · เชื่อม MCP / Webhook",
+      href: "/publisher",
+      icon: Send,
+      activeBg: "bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-600/20",
+      iconColor: "text-rose-400"
     }
   ];
 
@@ -153,6 +177,61 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     e.target.value = "";
   };
 
+  const renderMenuItem = (item: any) => {
+    const Icon = item.icon;
+    const isActive = pathname === item.href;
+    const isDarkTextActive = isActive && (item.id === "short-film" || item.id === "overview");
+    return (
+      <Link
+        key={item.id}
+        href={item.href}
+        onClick={onCloseMobile}
+        className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all ${
+          isActive
+            ? item.activeBg
+            : "border-transparent bg-slate-900/60 hover:bg-slate-800/80 text-slate-200 hover:text-white"
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+              isActive ? "bg-black/20 text-white" : "bg-slate-800 " + item.iconColor
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <div
+              className={`text-xs font-extrabold leading-tight truncate ${
+                isDarkTextActive ? "text-slate-950" : "text-white"
+              }`}
+            >
+              {item.label}
+            </div>
+            <div
+              className={`text-[10px] leading-tight mt-0.5 truncate ${
+                isActive
+                  ? isDarkTextActive
+                    ? "text-slate-800 font-semibold"
+                    : "text-white/85"
+                  : "text-slate-400"
+              }`}
+            >
+              {item.sublabel}
+            </div>
+          </div>
+        </div>
+        <span
+          className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ml-1.5 ${
+            isActive ? "bg-black/25 text-white" : "bg-slate-800 text-slate-400"
+          }`}
+        >
+          {item.badge}
+        </span>
+      </Link>
+    );
+  };
+
   return (
     <>
       {mobileOpen && (
@@ -167,24 +246,22 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Clean Brand Header */}
+        {/* Clean Brand Header — NOVA STUDIO */}
         <div className="p-4 border-b border-slate-800/90 flex items-center justify-between">
           <Link href="/" onClick={onCloseMobile} className="flex items-center gap-3">
-            <img
-              src="/favicon.svg"
-              alt="PK Hub"
-              className="w-10 h-10 rounded-xl shadow-md object-cover border border-white/10"
-            />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 text-slate-950 font-black text-base flex items-center justify-center shadow-md">
+              NV
+            </div>
             <div>
               <div className="font-extrabold text-sm text-white tracking-tight flex items-center gap-1.5">
-                <span>PK CREATIVE HUB</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  v4.0
+                <span>NOVA STUDIO OS</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  v5.0
                 </span>
               </div>
               <div className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>ฝังไฟล์อัตโนมัติ · สลับหน้าไม่หาย</span>
+                <span>ฝังไฟล์อัตโนมัติ · ตัดคลิปในเว็บ</span>
               </div>
             </div>
           </Link>
@@ -199,124 +276,85 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           )}
         </div>
 
-        {/* Clean Focused Apps List */}
-        <div className="px-4 pt-3.5 pb-1.5 flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            เลือกเว็บแอป / แผนกที่ต้องการใช้งาน
-          </span>
-          <span className="text-[10px] font-mono text-slate-500">8 STUDIOS</span>
-        </div>
+        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-3 custom-scrollbar">
+          {/* Group 1: Core Overview & AI Brain */}
+          <div className="space-y-1">
+            <div className="px-2 flex items-center justify-between">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">
+                1. ภาพรวม & สมองกลคิดคอนเทนต์
+              </span>
+            </div>
+            <div className="space-y-1">{CORE_OS_MENU.map(renderMenuItem)}</div>
+          </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-1 space-y-1.5 custom-scrollbar">
-          {CORE_APPS.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
+          {/* Group 2: Creative Studios */}
+          <div className="space-y-1">
+            <div className="px-2 flex items-center justify-between">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+                2. สตูดิโอสร้างคลิปหลัก (Studios)
+              </span>
+            </div>
+            <div className="space-y-1">{CREATIVE_STUDIOS_MENU.map(renderMenuItem)}</div>
+
+            {customDepartments.map((cDept) => (
               <Link
-                key={item.id}
-                href={item.href}
+                key={cDept.id}
+                href={`/skills-hub?dept=${encodeURIComponent(cDept.id)}`}
                 onClick={onCloseMobile}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl border transition-all ${
-                  isActive
-                    ? item.activeBg
-                    : "border-transparent bg-slate-900/60 hover:bg-slate-800/80 text-slate-200 hover:text-white"
-                }`}
+                className="flex items-center justify-between px-3 py-2 rounded-xl border border-violet-500/30 bg-violet-950/30 hover:bg-violet-900/40 text-violet-100 transition-all"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      isActive ? "bg-black/20 text-white" : "bg-slate-800 " + item.iconColor
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-violet-600/30 text-violet-300 flex items-center justify-center shrink-0">
+                    <Layers className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div
-                      className={`text-xs font-extrabold leading-tight truncate ${
-                        isActive && item.id === "short-film" ? "text-slate-950" : "text-white"
-                      }`}
-                    >
-                      {item.label}
-                    </div>
-                    <div
-                      className={`text-[10px] leading-tight mt-0.5 truncate ${
-                        isActive
-                          ? item.id === "short-film"
-                            ? "text-slate-800 font-semibold"
-                            : "text-white/85"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      {item.sublabel}
-                    </div>
+                    <div className="text-xs font-bold truncate">{cDept.name}</div>
+                    <div className="text-[10px] text-violet-300 truncate">{cDept.sublabel}</div>
                   </div>
                 </div>
-                <span
-                  className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ml-1.5 ${
-                    isActive ? "bg-black/25 text-white" : "bg-slate-800 text-slate-400"
-                  }`}
-                >
-                  {item.step}
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/30 text-violet-200 font-bold">
+                  {cDept.badge}
                 </span>
               </Link>
-            );
-          })}
+            ))}
+          </div>
 
-          {/* Any Custom User-Created Future Apps */}
-          {customDepartments.map((cDept) => (
-            <Link
-              key={cDept.id}
-              href={`/skills-hub?dept=${encodeURIComponent(cDept.id)}`}
-              onClick={onCloseMobile}
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-violet-500/30 bg-violet-950/30 hover:bg-violet-900/40 text-violet-100 transition-all"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-violet-600/30 text-violet-300 flex items-center justify-center shrink-0">
-                  <Layers className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold truncate">{cDept.name}</div>
-                  <div className="text-[10px] text-violet-300 truncate">{cDept.sublabel}</div>
-                </div>
-              </div>
-              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/30 text-violet-200 font-bold">
-                {cDept.badge}
+          {/* Group 3: Tools & Utilities (At Bottom as Requested) */}
+          <div className="space-y-1 pt-1 border-t border-slate-800/80">
+            <div className="px-2 flex items-center justify-between">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-400 flex items-center gap-1">
+                <Wrench className="w-3 h-3" />
+                <span>3. หมวดหมู่เครื่องมือเสริม (Tools)</span>
               </span>
+            </div>
+            <div className="space-y-1">{TOOLS_MENU.map(renderMenuItem)}</div>
+          </div>
+
+          {/* Settings */}
+          <div className="pt-1 border-t border-slate-800/80 space-y-1">
+            <Link
+              href="/settings"
+              onClick={onCloseMobile}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                pathname === "/settings"
+                  ? "bg-slate-800 text-white"
+                  : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+              <span>ตั้งค่าระบบ & ตรวจสอบ API Keys</span>
             </Link>
-          ))}
-
-          {/* Add Future App Button */}
-          <Link
-            href="/skills-hub?tab=custom"
-            onClick={onCloseMobile}
-            className="mt-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/50 border border-dashed border-emerald-500/40 transition-colors"
-          >
-            <PlusCircle className="w-4 h-4 shrink-0" />
-            <span>+ เพิ่มเว็บแอป / แผนกใหม่ในอนาคต</span>
-          </Link>
-
-          <Link
-            href="/settings"
-            onClick={onCloseMobile}
-            className={`mt-1 flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-              pathname === "/settings"
-                ? "bg-slate-800 text-white"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            <span>ตั้งค่าระบบ & ตรวจสอบ API Keys</span>
-          </Link>
+          </div>
         </nav>
 
-        {/* Bottom Persistent File & Project Box (Video Hub Style) */}
+        {/* Bottom Persistent File & Project Box */}
         <div className="p-3 border-t border-slate-800 bg-[#0A0C10] space-y-2">
           <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
             <span className="font-bold flex items-center gap-1 text-emerald-400">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>ฝังไฟล์ในเครื่องอัตโนมัติ</span>
+              <span>สร้างแล้วทั้งหมด</span>
             </span>
-            <span className="font-mono">{vaultProjects.length} โปรเจกต์</span>
+            <span className="font-mono font-bold text-cyan-300">{vaultProjects.length} คลิป</span>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
@@ -324,9 +362,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               type="button"
               onClick={() => {
                 exportVaultJson();
-                showToast("บันทึกไฟล์โปรเจกต์ทั้งหมด (.pkhub.json) ลงเครื่องแล้ว!", "success");
+                showToast("บันทึกไฟล์โปรเจกต์ทั้งหมด (.novahub.json) ลงเครื่องแล้ว!", "success");
               }}
-              className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5 text-emerald-400" />
               <span>เซฟโปรเจกต์</span>
@@ -334,7 +372,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
               <span>โหลดโปรเจกต์</span>
@@ -342,7 +380,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json,.pkhub.json"
+              accept=".json"
               onChange={handleFileImport}
               className="hidden"
             />
@@ -358,7 +396,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 setSyncing(false);
                 showToast(r.message, r.success ? "success" : "info");
               }}
-              className="min-h-[34px] px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+              className="min-h-[32px] px-2 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center gap-1 cursor-pointer"
             >
               <Cloud className="w-3 h-3" />
               <span>{syncing ? "กำลังซิงค์..." : "ซิงค์ขึ้น Cloud"}</span>
@@ -369,7 +407,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 const r = await pullFromCloud();
                 showToast(r.message, r.success ? "success" : "info");
               }}
-              className="min-h-[34px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+              className="min-h-[32px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
             >
               <Cloud className="w-3 h-3" />
               <span>ดึงงานเข้ามือถือ</span>

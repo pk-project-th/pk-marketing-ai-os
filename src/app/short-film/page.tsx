@@ -33,6 +33,7 @@ import {
 } from "@/lib/storage/persistent-media";
 import { useHub, HubHandoffPayload, HubSceneItem } from "@/context/HubContext";
 import { DepartmentHandoffBar } from "@/components/hub/DepartmentHandoffBar";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const PKFLOW_VOICES = [
@@ -585,18 +586,28 @@ export default function PKFlowProFilmStudioPage() {
 
   return (
     <div className="space-y-6 pb-16">
+      {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="short-film"
+        studioName="CineSeries Studio (หนังสั้น)"
+        currentTitle={handoffPayload.title}
+        currentTopic={handoffPayload.topic}
+        currentAspectRatio={handoffPayload.aspectRatio}
+        currentScenes={handoffPayload.scenes}
+      />
+
       {/* =====================================================================
-          1. GOLDEN-AMBER PKFLOW PRO FILM HEADER
+          1. GOLDEN-AMBER CINESERIES STUDIO HEADER
       ===================================================================== */}
       <section className="rounded-2xl bg-[#11141D] text-white border border-amber-400/30 p-5 sm:p-6 shadow-xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/15 border border-amber-400/30 px-3 py-1 rounded-lg">
               <Film className="w-3.5 h-3.5 text-amber-400" />
-              <span>PKFLOW PRO FILM STUDIO · Hybrid Multi-EP Director Edition</span>
+              <span>CINESERIES STUDIO · Multi-Episode Film Director</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              สตูดิโอกำกับหนังสั้น & ซีรีส์หลาย EP (ล็อกหน้าตัวละคร + ล็อกเสียงพากย์ ElevenLabs)
+              CineSeries Studio — สตูดิโอกำกับหนังสั้น & ซีรีส์หลายตอน (ล็อกหน้าตัวละคร + เสียงพากย์)
             </h1>
             <p className="text-xs text-zinc-400">
               หน้าเดียวครบทั้งตั้งค่าจำนวน EP, เลือกคนไทย/สากล, เพิ่ม/ลบตัวละครและสถานที่, ล็อกเสียง Guy/Adam/Rachel ประจำตัวละคร และเจนต่อเฉพาะฉากที่ค้างได้ทันที

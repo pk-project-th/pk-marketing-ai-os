@@ -19,10 +19,10 @@ export default function RootLayout({
   return (
     <html lang="th" className="light">
       <head>
-        <title>PK CREATIVE HUB v3.0 · All-in-One AI Content OS & Studio Hub</title>
+        <title>NOVA STUDIO OS v5.0 · All-in-One AI Content, Video Editor & Social AutoPilot</title>
         <meta
           name="description"
-          content="ศูนย์บัญชาการ AI คิดคอนเทนต์ เขียนสคริปต์ ทำคลิปขายของปักตะกร้า ทำหนังสั้น ทำ MV เพลง ซับอัตโนมัติ และโหลดคลิปครบจบในที่เดียว"
+          content="Nova Studio OS — แดชบอร์ดภาพรวมช่อง สมองกลคิดคอนเทนต์ สตูดิโอทำคลิปขายของปักตะกร้า หนังสั้น MV เพลง ตัดซับอัตโนมัติ และโพสต์โซเชียล MCP ครบจบในที่เดียว"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -32,7 +32,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#0F1014" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="PK HUB" />
+        <meta name="apple-mobile-web-app-title" content="NOVA STUDIO" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

@@ -32,14 +32,15 @@ interface WorkspaceHeaderProps {
 }
 
 const STUDIO_QUICK_TABS = [
-  { id: "os", label: "🧠 หน้า OS", href: "/", icon: Sparkles },
-  { id: "subtitles", label: "⚡ Auto Edit ซับ", href: "/subtitles", icon: Subtitles },
-  { id: "downloader", label: "📥 โหลดคลิป", href: "/downloader", icon: Download },
-  { id: "short-film", label: "🎬 หนังสั้น PKFLOW", href: "/short-film", icon: Film },
-  { id: "mv-studio", label: "🎵 ทำ MV เพลง", href: "/mv-studio", icon: Music },
-  { id: "affiliate", label: "🛒 ปักตะกร้า", href: "/affiliate", icon: ShoppingBag },
-  { id: "commercial", label: "🎥 โฆษณา Flow", href: "/commercial", icon: Video },
-  { id: "skills-hub", label: "⚡ สกิลพิเศษ", href: "/skills-hub", icon: Wand2 }
+  { id: "overview", label: "🏠 แดชบอร์ดรวม", href: "/", icon: Sparkles },
+  { id: "brain", label: "🧠 คิดคอนเทนต์", href: "/brain", icon: Sparkles },
+  { id: "affiliate", label: "🛒 ShopClip ปักตะกร้า", href: "/affiliate", icon: ShoppingBag },
+  { id: "short-film", label: "🎬 CineSeries หนังสั้น", href: "/short-film", icon: Film },
+  { id: "mv-studio", label: "🎵 BeatVerse ทำ MV", href: "/mv-studio", icon: Music },
+  { id: "commercial", label: "📺 AdMaster โฆษณา", href: "/commercial", icon: Video },
+  { id: "subtitles", label: "🧰 AutoCut ทำซับ", href: "/subtitles", icon: Subtitles },
+  { id: "downloader", label: "🧰 MediaFetch โหลดคลิป", href: "/downloader", icon: Download },
+  { id: "publisher", label: "📲 โพสต์โซเชียล (MCP)", href: "/publisher", icon: Wand2 }
 ];
 
 export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }) => {

@@ -15,11 +15,11 @@ export const WorkspaceBottomNav: React.FC = () => {
   const pathname = usePathname();
 
   const NAV_ITEMS = [
-    { label: "หน้า OS", href: "/", icon: Sparkles, highlight: true },
-    { label: "Auto Edit", href: "/subtitles", icon: Subtitles },
-    { label: "โหลดคลิป", href: "/downloader", icon: Download },
+    { label: "หน้ารวม", href: "/", icon: Sparkles, highlight: true },
+    { label: "คิดบท AI", href: "/brain", icon: Sparkles },
+    { label: "ปักตะกร้า", href: "/affiliate", matchPrefixes: ["/affiliate", "/commercial"], icon: ShoppingBag },
     { label: "หนังสั้น/MV", href: "/short-film", matchPrefixes: ["/short-film", "/mv-studio"], icon: Film },
-    { label: "ปักตะกร้า", href: "/affiliate", matchPrefixes: ["/affiliate", "/commercial", "/skills-hub"], icon: ShoppingBag }
+    { label: "Tools เสริม", href: "/subtitles", matchPrefixes: ["/subtitles", "/downloader", "/publisher"], icon: Subtitles }
   ];
 
   return (

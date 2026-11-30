@@ -1,0 +1,881 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Film,
+  Play,
+  Upload,
+  Sparkles,
+  Send,
+  CheckCircle2,
+  Clock,
+  MessageSquarePlus,
+  ExternalLink,
+  Download,
+  RefreshCw,
+  FolderOpen,
+  Share2,
+  Layers,
+  Trash2,
+  Sliders,
+  Video,
+  Check
+} from "lucide-react";
+import { useHub, HubHandoffPayload, VaultProjectItem } from "@/context/HubContext";
+import { useToast } from "@/components/ui/ToastProvider";
+import { saveStudioState, loadStudioState } from "@/lib/storage/persistent-media";
+
+interface TimestampComment {
+  id: string;
+  timeSec: number;
+  timeFormatted: string;
+  note: string;
+  resolved: boolean;
+}
+
+interface StudioClipMonitorAndSocialBarProps {
+  studioId: "affiliate" | "short-film" | "mv-studio" | "commercial" | "subtitles" | "downloader" | "brain";
+  studioName: string;
+  currentTitle?: string;
+  currentTopic?: string;
+  currentAspectRatio?: "9:16" | "16:9" | "4:5";
+  currentScenes?: Array<{
+    sceneNumber: number;
+    title?: string;
+    voiceoverThai?: string;
+    onScreenText?: string;
+    visualPromptEn?: string;
+    imageUrl?: string;
+    videoUrl?: string;
+    audioUrl?: string;
+    durationSec?: number;
+  }>;
+  currentVideoUrl?: string;
+  onSelectSavedProject?: (proj: VaultProjectItem) => void;
+}
+
+const PIPELINE_STEPS = [
+  { id: "idea", label: "ไอเดีย" },
+  { id: "script", label: "บท" },
+  { id: "footage", label: "ภาพ/ฟุต" },
+  { id: "edit", label: "ตัดต่อ" },
+  { id: "ready", label: "พร้อมลง" },
+  { id: "posted", label: "ลงแล้ว" }
+];
+
+function formatSec(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export function StudioClipMonitorAndSocialBar({
+  studioId,
+  studioName,
+  currentTitle = "",
+  currentTopic = "",
+  currentAspectRatio = "9:16",
+  currentScenes = [],
+  currentVideoUrl = "",
+  onSelectSavedProject
+}: StudioClipMonitorAndSocialBarProps) {
+  const { vaultProjects, saveToVault } = useHub();
+  const { showToast } = useToast();
+
+  // Tabs inside the universal bar
+  const [activeTab, setActiveTab] = useState<"history" | "monitor" | "social">("history");
+
+  // Rendered or uploaded video inside the web monitor
+  const [monitorVideoUrl, setMonitorVideoUrl] = useState<string>(currentVideoUrl);
+  const [isRenderingInWeb, setIsRenderingInWeb] = useState(false);
+  const [uploadedFootageFiles, setUploadedFootageFiles] = useState<Array<{ name: string; sizeMB: string; dataUrl: string }>>([]);
+
+  // Timestamped comment revision state (Lative Studio screenshot 5 style)
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const footageInputRef = useRef<HTMLInputElement | null>(null);
+  const [currentTimeSec, setCurrentTimeSec] = useState<number>(0);
+  const [commentInput, setCommentInput] = useState<string>("");
+  const [comments, setComments] = useState<TimestampComment[]>([]);
+  const [pipelineStageIndex, setPipelineStageIndex] = useState<number>(currentScenes.length > 0 ? 2 : 0);
+
+  // Social Auto-Post & MCP state
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(["tiktok", "facebook"]);
+  const [postCaption, setPostCaption] = useState<string>("");
+  const [postHashtags, setPostHashtags] = useState<string>("#NovaStudio #คลิปไวรัล #AIContent");
+  const [scheduleTime, setScheduleTime] = useState<string>("");
+  const [mcpWebhookUrl, setMcpWebhookUrl] = useState<string>("");
+  const [isPostingSocial, setIsPostingSocial] = useState(false);
+  const [postedCount, setPostedCount] = useState<number>(0);
+
+  // Filter clips belonging to this studio (or show all if brain)
+  const studioClips = vaultProjects.filter((p) => {
+    if (studioId === "brain") return true;
+    const dept = (p.department || "").toLowerCase();
+    if (studioId === "affiliate") return dept.includes("affiliate") || dept.includes("shop");
+    if (studioId === "short-film") return dept.includes("film") || dept.includes("short");
+    if (studioId === "mv-studio") return dept.includes("mv") || dept.includes("song");
+    if (studioId === "commercial") return dept.includes("commercial") || dept.includes("ad");
+    if (studioId === "subtitles") return dept.includes("sub") || dept.includes("viral");
+    return dept === studioId;
+  });
+
+  useEffect(() => {
+    if (currentVideoUrl) {
+      setMonitorVideoUrl(currentVideoUrl);
+      setPipelineStageIndex(4);
+    } else if (currentScenes.length > 0 && pipelineStageIndex < 2) {
+      setPipelineStageIndex(2);
+    }
+  }, [currentVideoUrl, currentScenes.length, pipelineStageIndex]);
+
+  useEffect(() => {
+    if (currentTitle || currentTopic) {
+      const voSummary = currentScenes
+        .map((s) => s.voiceoverThai)
+        .filter(Boolean)
+        .slice(0, 3)
+        .join(" ");
+      setPostCaption(`🔥 ${currentTitle || currentTopic}\n\n${voSummary}`.trim());
+    }
+  }, [currentTitle, currentTopic, currentScenes]);
+
+  // Restore saved MCP webhook URL & comments
+  useEffect(() => {
+    (async () => {
+      const savedMcp = await loadStudioState<string>("nova_mcp_webhook_url");
+      if (savedMcp) setMcpWebhookUrl(savedMcp);
+      const savedMonitor = await loadStudioState<any>(`monitor_${studioId}`);
+      if (savedMonitor) {
+        if (savedMonitor.monitorVideoUrl && !currentVideoUrl) setMonitorVideoUrl(savedMonitor.monitorVideoUrl);
+        if (savedMonitor.comments) setComments(savedMonitor.comments);
+      }
+      try {
+        const res = await fetch("/api/social/autopost");
+        const data = await res.json();
+        if (res.ok && typeof data.totalPosted === "number") {
+          setPostedCount(data.totalPosted);
+        }
+      } catch {}
+    })();
+  }, [studioId, currentVideoUrl]);
+
+  // Auto-save monitor state
+  useEffect(() => {
+    saveStudioState(`monitor_${studioId}`, {
+      monitorVideoUrl,
+      comments
+    });
+  }, [studioId, monitorVideoUrl, comments]);
+
+  const handleUploadMultipleFootage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    files.forEach((f) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setUploadedFootageFiles((prev) => [
+          ...prev,
+          {
+            name: f.name,
+            sizeMB: `${(f.size / (1024 * 1024)).toFixed(1)} MB`,
+            dataUrl: String(reader.result || "")
+          }
+        ]);
+      };
+      reader.readAsDataURL(f);
+    });
+    showToast(`เพิ่มไฟล์ฟุตเทจ ${files.length} ไฟล์เข้าห้องตัดต่อแล้ว!`, "success");
+  };
+
+  // Render full MP4 clip directly inside the web page without leaving for Google Flow
+  const handleRenderVideoInWeb = async () => {
+    if (currentScenes.length === 0 && uploadedFootageFiles.length === 0) {
+      showToast("กรุณาสร้างสคริปต์ฉากด้านบน หรืออัปโหลดไฟล์ฟุตเทจก่อนกดตัดคลิปในเว็บครับ", "info");
+      return;
+    }
+
+    setIsRenderingInWeb(true);
+    setActiveTab("monitor");
+    try {
+      const res = await fetch("/api/video/render-project", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: currentTitle || studioName,
+          aspectRatio: currentAspectRatio === "4:5" ? "9:16" : currentAspectRatio,
+          scenes: currentScenes,
+          uploadedVideoUrls: uploadedFootageFiles.map((f) => f.dataUrl)
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.videoUrl) {
+        setMonitorVideoUrl(data.videoUrl);
+        setPipelineStageIndex(4); // พร้อมลง
+
+        // Also save to vault if not already saved
+        if (currentTitle || currentScenes.length > 0) {
+          const payload: HubHandoffPayload = {
+            id: `${studioId}-${Date.now()}`,
+            title: currentTitle || `คลิปใหม่จาก ${studioName}`,
+            topic: currentTopic || currentTitle || studioName,
+            aspectRatio: currentAspectRatio === "4:5" ? "9:16" : currentAspectRatio,
+            hook3Sec: currentScenes[0]?.voiceoverThai || currentTitle || "",
+            concept: `ตัดต่อและเรนเดอร์ผ่านจอมอนิเตอร์ ${studioName}`,
+            fullScriptThai: currentScenes.map((s) => s.voiceoverThai).join(" "),
+            scenes: currentScenes.map((s, idx) => ({
+              sceneNumber: s.sceneNumber || idx + 1,
+              title: s.title || `ช็อตที่ ${idx + 1}`,
+              durationSec: s.durationSec || 3,
+              timecode: `00:${String(idx * 3).padStart(2, "0")}`,
+              voiceoverThai: s.voiceoverThai || "",
+              onScreenText: s.onScreenText || "",
+              visualPromptEn: s.visualPromptEn || "",
+              motionPromptEn: "Ken Burns 60fps In-Web Cut",
+              imageUrl: s.imageUrl,
+              videoUrl: data.videoUrl,
+              audioUrl: s.audioUrl
+            })),
+            caption: postCaption || currentTitle || studioName,
+            hashtags: postHashtags.split(/\s+/).filter(Boolean),
+            sourceDept: studioId,
+            updatedAt: new Date().toISOString()
+          };
+          saveToVault({
+            id: payload.id,
+            title: payload.title,
+            department: studioId,
+            departmentLabel: studioName,
+            aspectRatio: payload.aspectRatio,
+            payload
+          });
+        }
+
+        showToast(`🎬 ตัดต่อและเรนเดอร์คลิป MP4 ในหน้าเว็บสำเร็จ! เปิดดูในจอมอนิเตอร์ได้เลย`, "success");
+      } else {
+        showToast(data.error || "ไม่สามารถเรนเดอร์วิดีโอได้", "error");
+      }
+    } catch {
+      showToast("เกิดข้อผิดพลาดในการเรนเดอร์คลิปในหน้าเว็บ", "error");
+    } finally {
+      setIsRenderingInWeb(false);
+    }
+  };
+
+  const handleAddTimestampComment = () => {
+    if (!commentInput.trim()) return;
+    const newItem: TimestampComment = {
+      id: `cmt-${Date.now()}`,
+      timeSec: currentTimeSec,
+      timeFormatted: formatSec(currentTimeSec),
+      note: commentInput.trim(),
+      resolved: false
+    };
+    setComments((prev) => [...prev, newItem]);
+    setCommentInput("");
+    showToast(`ปักหมุดจุดแก้ไขที่วินาที ${newItem.timeFormatted} เรียบร้อย!`, "success");
+  };
+
+  const handleTogglePlatform = (plat: string) => {
+    setSelectedPlatforms((prev) =>
+      prev.includes(plat) ? prev.filter((p) => p !== plat) : [...prev, plat]
+    );
+  };
+
+  const handleDispatchSocialAutoPost = async () => {
+    if (selectedPlatforms.length === 0) {
+      showToast("กรุณาเลือกแพลตฟอร์มโซเชียลอย่างน้อย 1 ช่องทาง", "info");
+      return;
+    }
+    setIsPostingSocial(true);
+    try {
+      if (mcpWebhookUrl) {
+        await saveStudioState("nova_mcp_webhook_url", mcpWebhookUrl);
+      }
+      const res = await fetch("/api/social/autopost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studioId,
+          studioLabel: studioName,
+          title: currentTitle || `คลิปจาก ${studioName}`,
+          caption: postCaption,
+          hashtags: postHashtags.split(/\s+/).filter(Boolean),
+          platforms: selectedPlatforms,
+          videoUrl: monitorVideoUrl,
+          scheduleTime,
+          mcpWebhookUrl
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setPipelineStageIndex(5); // ลงแล้ว
+        setPostedCount(data.totalPosted || postedCount + 1);
+        showToast(data.message || "ส่งโพสต์ขึ้นโซเชียลอัตโนมัติเรียบร้อยแล้ว!", "success");
+      } else {
+        showToast(data.error || "โพสต์ไม่สำเร็จ", "error");
+      }
+    } catch {
+      showToast("เกิดข้อผิดพลาดในการเชื่อมต่อระบบโพสต์อัตโนมัติ", "error");
+    } finally {
+      setIsPostingSocial(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl bg-slate-900 text-white border border-slate-800 p-4 sm:p-5 shadow-md space-y-4">
+      {/* Top Status Header: Clip Counter + 6-Stage Lative Pipeline + 3 Function Tabs */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold">
+              <Film className="w-3.5 h-3.5" />
+              สตูดิโอนี้สร้างแล้ว {studioClips.length} คลิป
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold">
+              <Share2 className="w-3.5 h-3.5" />
+              โพสต์โซเชียลแล้ว {postedCount} คลิป
+            </span>
+          </div>
+          <h2 className="text-sm sm:text-base font-extrabold text-white">
+            ศูนย์ควบคุมประจำสตูดิโอ: ประวัติคลิปที่สร้าง · จอมอนิเตอร์ตัดคลิปในเว็บ · โพสต์โซเชียลอัตโนมัติ (MCP)
+          </h2>
+        </div>
+
+        {/* 3 Mode Switcher Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+          <button
+            type="button"
+            onClick={() => setActiveTab("history")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === "history"
+                ? "bg-cyan-500 text-slate-950 shadow-xs"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            <FolderOpen className="w-3.5 h-3.5" />
+            <span>1. คลิปที่สร้างแล้ว ({studioClips.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("monitor")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === "monitor"
+                ? "bg-cyan-500 text-slate-950 shadow-xs"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>2. จอมอนิเตอร์ & ตัดคลิปในเว็บ</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("social")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === "social"
+                ? "bg-emerald-500 text-slate-950 shadow-xs"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>3. โพสต์โซเชียลอัตโนมัติ (MCP)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Lative-Style 6-Stage Visual Pipeline Tracker */}
+      <div className="bg-slate-950/80 rounded-xl p-3 border border-slate-800/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="text-xs font-bold text-slate-300 flex items-center gap-2">
+          <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[10px]">
+            สถานะคลิปปัจจุบัน
+          </span>
+          <span className="truncate max-w-[240px] font-extrabold text-white">
+            {currentTitle || "กำลังเตรียมโปรเจกต์ใหม่"}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-3 overflow-x-auto pb-1 sm:pb-0">
+          {PIPELINE_STEPS.map((step, idx) => {
+            const done = idx <= pipelineStageIndex;
+            const current = idx === pipelineStageIndex;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setPipelineStageIndex(idx)}
+                className="flex items-center gap-1.5 shrink-0 cursor-pointer group"
+              >
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold transition-all ${
+                    current
+                      ? "bg-cyan-400 text-slate-950 ring-4 ring-cyan-500/30"
+                      : done
+                      ? "bg-emerald-500 text-slate-950"
+                      : "bg-slate-800 text-slate-400"
+                  }`}
+                >
+                  {done ? "✓" : idx + 1}
+                </div>
+                <span
+                  className={`text-[11px] font-bold ${
+                    current ? "text-cyan-300" : done ? "text-emerald-300" : "text-slate-500"
+                  }`}
+                >
+                  {step.label}
+                </span>
+                {idx < PIPELINE_STEPS.length - 1 && (
+                  <span className="text-slate-700 text-xs hidden sm:inline">―</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* =====================================================================
+          TAB 1: ประวัติคลิปที่สร้างแล้วในสตูดิโอนี้ & สรุปเนื้อหาแต่ละคลิป
+      ===================================================================== */}
+      {activeTab === "history" && (
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p className="text-xs text-slate-300">
+              รายการคลิปและสตอรี่บอร์ดทั้งหมดที่คุณสร้างใน <strong className="text-cyan-300">{studioName}</strong> (บอกจำนวนฉากและสรุปเนื้อหาครบทุกคลิป):
+            </p>
+            <button
+              type="button"
+              onClick={handleRenderVideoInWeb}
+              disabled={isRenderingInWeb}
+              className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 self-start cursor-pointer"
+            >
+              {isRenderingInWeb ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>กำลังตัดคลิปในเว็บ...</span>
+                </>
+              ) : (
+                <>
+                  <Video className="w-3.5 h-3.5" />
+                  <span>🎬 ตัดคลิปปัจจุบันในหน้าเว็บทันที (ไม่ต้องผ่าน Flow)</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {studioClips.length === 0 ? (
+            <div className="p-6 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-center space-y-1.5">
+              <div className="text-xs font-bold text-slate-300">
+                ยังไม่มีประวัติคลิปที่บันทึกในสตูดิโอนี้
+              </div>
+              <p className="text-[11px] text-slate-400">
+                เมื่อคุณกดสร้างสคริปต์หรือตัดคลิปด้านล่าง ระบบจะบันทึกจำนวนคลิปและสรุปเนื้อหาไว้ที่นี่โดยอัตโนมัติครับ
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {studioClips.slice(0, 9).map((clip, i) => {
+                const scCount = clip.payload?.scenes?.length || 0;
+                const summary =
+                  clip.payload?.hook3Sec ||
+                  clip.payload?.fullScriptThai ||
+                  clip.payload?.concept ||
+                  "ไม่มีคำอธิบายเพิ่มเติม";
+                return (
+                  <div
+                    key={clip.id}
+                    className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/60 flex flex-col justify-between gap-3 transition-all"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
+                          คลิปที่ #{studioClips.length - i} · {scCount} ช็อต ({clip.aspectRatio})
+                        </span>
+                        <span className="text-[10px] text-emerald-400 font-bold">✓ บันทึกแล้ว</span>
+                      </div>
+                      <h3 className="text-xs font-extrabold text-white line-clamp-1">
+                        {clip.title}
+                      </h3>
+                      <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                        <strong className="text-slate-300">เนื้อหา:</strong> {summary}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                      {onSelectSavedProject && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectSavedProject(clip)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          เปิดดูเนื้อหา
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onSelectSavedProject) onSelectSavedProject(clip);
+                          setActiveTab("monitor");
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 text-[11px] font-extrabold cursor-pointer"
+                      >
+                        เปิดในจอมอนิเตอร์
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPostCaption(`🔥 ${clip.title}\n\n${summary}`);
+                          setActiveTab("social");
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 text-[11px] font-extrabold cursor-pointer"
+                      >
+                        โพสต์คลิปนี้
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          TAB 2: จอมอนิเตอร์ตัดต่อคลิปในหน้าเว็บ (In-Web Video Monitor & Footage Dropzone)
+      ===================================================================== */}
+      {activeTab === "monitor" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Left: Video Monitor + Timestamped Revision Input (Screenshot 5 style) */}
+          <div className="lg:col-span-7 bg-slate-950 rounded-xl border border-slate-800 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+                <Play className="w-4 h-4" />
+                <span>จอมอนิเตอร์พรีวิว & สั่งแก้รายวินาที (In-Web Video Monitor)</span>
+              </div>
+              {monitorVideoUrl && (
+                <a
+                  href={monitorVideoUrl}
+                  download
+                  className="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold inline-flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>ดาวน์โหลด MP4</span>
+                </a>
+              )}
+            </div>
+
+            {monitorVideoUrl ? (
+              <div className="rounded-xl overflow-hidden bg-black border border-slate-800 max-h-[340px] flex items-center justify-center">
+                <video
+                  ref={videoRef}
+                  src={monitorVideoUrl}
+                  controls
+                  onTimeUpdate={(e) => setCurrentTimeSec(e.currentTarget.currentTime)}
+                  className="max-h-[330px] w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <div className="h-52 rounded-xl bg-slate-900/90 border border-dashed border-slate-800 flex flex-col items-center justify-center text-center p-4 gap-2">
+                <Video className="w-8 h-8 text-cyan-400" />
+                <div className="text-xs font-extrabold text-white">
+                  ยังไม่มีคลิปวิดีโอในจอมอนิเตอร์
+                </div>
+                <p className="text-[11px] text-slate-400 max-w-md">
+                  กดปุ่ม <strong>&ldquo;🎬 เรนเดอร์คลิปในหน้าเว็บเลย&rdquo;</strong> ด้านขวามือเพื่อสร้างคลิป MP4 จากสคริปต์โดยไม่ต้องเปิด Google Flow หรืออัปโหลดไฟล์ฟุตเทจเข้ามาตัดรวมได้ทันที
+                </p>
+              </div>
+            )}
+
+            {/* Lative-style Timestamped Revision Input: "ตรง 0:26 อยากให้แก้อะไร..." */}
+            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+              <div className="text-[11px] text-slate-300">
+                กดเล่นคลิป เจอตรงไหนอยากแก้ พิมพ์ช่องนี้ได้เลย (ระบบล็อกวินาทีให้อัตโนมัติ):
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs font-extrabold text-cyan-300 shrink-0">
+                  {formatSec(currentTimeSec)}
+                </span>
+                <input
+                  type="text"
+                  value={commentInput}
+                  onChange={(e) => setCommentInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAddTimestampComment()}
+                  placeholder={`ตรง ${formatSec(currentTimeSec)} อยากให้แก้อะไร... (เช่น เปลี่ยนข้อความซับ, เร่งจังหวะ)`}
+                  className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddTimestampComment}
+                  className="w-9 h-9 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold inline-flex items-center justify-center shrink-0 cursor-pointer"
+                  title="เพิ่มจุดแก้ไขตามวินาที"
+                >
+                  +
+                </button>
+              </div>
+
+              {comments.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  {comments.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px] font-bold">
+                          {c.timeFormatted}
+                        </span>
+                        <span className={c.resolved ? "line-through text-slate-500" : "text-slate-200"}>
+                          {c.note}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setComments((prev) =>
+                            prev.map((item) =>
+                              item.id === c.id ? { ...item, resolved: !item.resolved } : item
+                            )
+                          )
+                        }
+                        className="text-[10px] font-bold text-emerald-400 hover:underline cursor-pointer"
+                      >
+                        {c.resolved ? "แก้แล้ว ✓" : "ทำเครื่องหมายว่าแก้แล้ว"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right: 2 Ways to Produce & Cut Video + Multi-Footage Upload (Screenshot 3 style) */}
+          <div className="lg:col-span-5 bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div className="text-xs font-extrabold text-white">
+                💡 ทำเสร็จแล้วต้องทำยังไงต่อ? (เลือกได้ 2 วิธีตามความถนัด)
+              </div>
+
+              {/* Method 1: Cut & Render Directly In-Web (Zero Google Flow needed) */}
+              <div className="p-3.5 rounded-xl bg-cyan-950/40 border border-cyan-500/40 space-y-2">
+                <div className="text-xs font-extrabold text-cyan-300">
+                  วิธีที่ 1: เจนภาพ AI + พากย์เสียง + ตัดรวมเป็นคลิป MP4 ในหน้าเว็บเลย (ไม่ต้องง้อ Flow)
+                </div>
+                <p className="text-[11px] text-slate-300 leading-relaxed">
+                  ระบบจะใช้ภาพ AI 8K ในแต่ละช็อต มาใส่การเคลื่อนไหวกล้อง <strong>Ken Burns 60fps (ซูม/แพนสมูท)</strong> ผสมเสียงพากย์ไทย แล้วเรนเดอร์ด้วย FFmpeg ออกมาเป็นคลิป MP4 ให้ดูในจอมอนิเตอร์ด้านซ้ายทันที!
+                </p>
+                <button
+                  type="button"
+                  disabled={isRenderingInWeb}
+                  onClick={handleRenderVideoInWeb}
+                  className="w-full min-h-[40px] px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  {isRenderingInWeb ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>กำลังเรนเดอร์คลิป MP4 ในหน้าเว็บ...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>🎬 เรนเดอร์ & ตัดคลิปในหน้าเว็บทันที ({currentScenes.length || uploadedFootageFiles.length} ช็อต)</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Method 2: Upload Footage from Phone or Google Flow ("ถ่ายเสร็จแล้ว! ส่งฟุต") */}
+              <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-extrabold text-white">
+                    วิธีที่ 2: ถ่ายเสร็จแล้ว / เจนจาก Flow แล้ว ➔ ส่งฟุตเทจมาตัดรวมในเว็บ
+                  </div>
+                  <a
+                    href="https://flow.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-bold text-cyan-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>เปิด Flow</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => footageInputRef.current?.click()}
+                  className="w-full py-2.5 px-3 rounded-xl border border-dashed border-cyan-500/60 bg-slate-950 hover:bg-slate-900 text-cyan-300 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>+ เพิ่ม/เปลี่ยนไฟล์ฟุตเทจ (เลือกได้หลายไฟล์ .MP4 / .MOV)</span>
+                </button>
+                <input
+                  ref={footageInputRef}
+                  type="file"
+                  accept="video/*"
+                  multiple
+                  onChange={handleUploadMultipleFootage}
+                  className="hidden"
+                />
+
+                {uploadedFootageFiles.length > 0 && (
+                  <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                    {uploadedFootageFiles.map((f, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px]"
+                      >
+                        <span className="truncate max-w-[180px] text-slate-200 font-medium">{f.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-slate-400 font-mono">{f.sizeMB}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setUploadedFootageFiles((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="text-red-400 hover:text-red-300 cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setPipelineStageIndex(4);
+                  setActiveTab("social");
+                  showToast("อนุมัติคลิปผ่านแล้ว! พร้อมโพสต์ขึ้นโซเชียล", "success");
+                }}
+                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                <span>✓ ตรวจผ่าน (ส่งไปหน้าโพสต์โซเชียล)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          TAB 3: โพสต์โซเชียลอัตโนมัติ (Social Auto-Post & MCP Webhook)
+      ===================================================================== */}
+      {activeTab === "social" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-950 rounded-xl border border-slate-800 p-4">
+          <div className="lg:col-span-7 space-y-3">
+            <div className="text-xs font-extrabold text-emerald-400">
+              📲 เลือกช่องทางโซเชียลที่ต้องการให้ระบบโพสต์อัตโนมัติ (เลือกได้หลายช่องทางพร้อมกัน)
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: "tiktok", label: "🎵 TikTok ช่องหลัก" },
+                { id: "facebook", label: "📘 Facebook Page / Reels" },
+                { id: "instagram", label: "📸 Instagram Reels" },
+                { id: "youtube", label: "▶️ YouTube Shorts" },
+                { id: "line", label: "💬 LINE OA / VOOM" }
+              ].map((plat) => {
+                const active = selectedPlatforms.includes(plat.id);
+                return (
+                  <button
+                    key={plat.id}
+                    type="button"
+                    onClick={() => handleTogglePlatform(plat.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                      active
+                        ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                        : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+                    }`}
+                  >
+                    {active ? "✓ " : ""}{plat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                แคปชันโพสต์ (ดึงจากสคริปต์ของสตูดิโอนี้ให้อัตโนมัติ แก้ไขได้):
+              </label>
+              <textarea
+                rows={3}
+                value={postCaption}
+                onChange={(e) => setPostCaption(e.target.value)}
+                placeholder="พิมพ์แคปชันขายของ หรือเนื้อหาคลิป..."
+                className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  แฮชแท็ก (#Hashtags):
+                </label>
+                <input
+                  type="text"
+                  value={postHashtags}
+                  onChange={(e) => setPostHashtags(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-cyan-300"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  ตั้งเวลาโพสต์ล่วงหน้า (เว้นว่าง = โพสต์ทันที):
+                </label>
+                <input
+                  type="datetime-local"
+                  value={scheduleTime}
+                  onChange={(e) => setScheduleTime(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col justify-between gap-3 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
+            <div className="space-y-2.5">
+              <div className="text-xs font-extrabold text-cyan-300">
+                🔌 เชื่อมต่อ MCP Server / n8n / Make.com Webhook อัตโนมัติ
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                วางลิงก์ Webhook ของ <strong>MCP Social Agent / n8n / Make.com</strong> เพียงครั้งเดียว ระบบจะจำไว้และส่งไฟล์คลิป `.MP4` พร้อมแคปชันไปโพสต์ลงทุกโซเชียลให้อัตโนมัติทันทีที่กดปุ่มด้านล่าง
+              </p>
+              <input
+                type="url"
+                value={mcpWebhookUrl}
+                onChange={(e) => setMcpWebhookUrl(e.target.value)}
+                placeholder="https://hook.eu1.make.com/... หรือ n8n / MCP URL"
+                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={isPostingSocial}
+              onClick={handleDispatchSocialAutoPost}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+            >
+              {isPostingSocial ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>กำลังส่งโพสต์ขึ้นโซเชียล...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  <span>
+                    {scheduleTime
+                      ? `📅 ตั้งเวลาโพสต์อัตโนมัติ (${selectedPlatforms.length} ช่องทาง)`
+                      : `🚀 โพสต์ขึ้นโซเชียลอัตโนมัติทันที (${selectedPlatforms.length} ช่องทาง)`}
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

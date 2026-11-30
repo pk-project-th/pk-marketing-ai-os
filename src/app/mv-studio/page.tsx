@@ -29,6 +29,7 @@ import {
 } from "@/lib/storage/persistent-media";
 import { useHub, HubHandoffPayload } from "@/context/HubContext";
 import { DepartmentHandoffBar } from "@/components/hub/DepartmentHandoffBar";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export interface MVSceneItem {
@@ -534,16 +535,26 @@ export default function MVCreatorProV53Page() {
 
   return (
     <div className="space-y-6 pb-16">
+      {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="mv-studio"
+        studioName="BeatVerse Studio (ทำ MV เพลง)"
+        currentTitle={handoffPayload.title}
+        currentTopic={handoffPayload.topic}
+        currentAspectRatio={handoffPayload.aspectRatio}
+        currentScenes={handoffPayload.scenes}
+      />
+
       {/* Header */}
       <section className="rounded-2xl bg-[#130F1D] text-white border border-purple-500/30 p-5 sm:p-6 shadow-xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-wider text-purple-300 bg-purple-500/15 border border-purple-500/30 px-3 py-1 rounded-lg">
               <Music className="w-3.5 h-3.5 text-purple-400" />
-              <span>MV CREATOR PRO v5.3 · Smart 4-Angle Crop & Acting/Singing Engine</span>
+              <span>BEATVERSE STUDIO · MV Creator Pro v5.3</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              สตูดิโอสร้าง MV เพลงจากไฟล์เพลง & รูป Character Sheet (สลับฉากร้อง + แสดงเนื้อเรื่อง)
+              BeatVerse Studio — สตูดิโอสร้าง MV เพลงจากไฟล์เพลง & รูป Character Sheet
             </h1>
             <p className="text-xs text-purple-200/80">
               ฝังไฟล์เพลงและรูปในระบบ (กด F5 ไม่หาย) · ตัดแยกมุม Character Sheet สมมาตรไม่เบี้ยว · เจนต่อเฉพาะฉากที่ค้างโดยไม่ทับฉากที่เสร็จแล้ว

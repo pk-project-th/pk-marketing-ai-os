@@ -1,0 +1,961 @@
+"use client";
+
+import React, { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Sparkles,
+  ShoppingBag,
+  Film,
+  Music,
+  Scissors,
+  Video,
+  ArrowRight,
+  Copy,
+  Check,
+  Volume2,
+  Image as ImageIcon,
+  RefreshCw,
+  Wand2,
+  RotateCcw,
+  FileDown
+} from "lucide-react";
+import {
+  useHub,
+  HubHandoffPayload,
+  HubSceneItem
+} from "@/context/HubContext";
+import { useToast } from "@/components/ui/ToastProvider";
+import {
+  saveStudioState,
+  loadStudioState
+} from "@/lib/storage/persistent-media";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
+
+type OSCreationPresetMode =
+  | "AFFILIATE"
+  | "SHORT_FILM"
+  | "MV_SONG"
+  | "COMMERCIAL"
+  | "VIRAL_SUBTITLE"
+  | "CAR_HANDOVER";
+
+const TARGET_STUDIOS = [
+  {
+    id: "affiliate",
+    studioKey: "affiliate",
+    title: "ShopClip Studio (คลิปปักตะกร้า)",
+    href: "/affiliate",
+    icon: ShoppingBag
+  },
+  {
+    id: "short-film",
+    studioKey: "short-film",
+    title: "CineSeries Studio (หนังสั้น)",
+    href: "/short-film",
+    icon: Film
+  },
+  {
+    id: "mv-studio",
+    studioKey: "mv-studio",
+    title: "BeatVerse Studio (ทำ MV เพลง)",
+    href: "/mv-studio",
+    icon: Music
+  },
+  {
+    id: "commercial",
+    studioKey: "commercial",
+    title: "AdMaster Studio (โฆษณาแบรนด์)",
+    href: "/commercial",
+    icon: Video
+  },
+  {
+    id: "subtitles",
+    studioKey: "subtitles",
+    title: "AutoCut & Sub (ตัดเงียบ/ทำซับ)",
+    href: "/subtitles",
+    icon: Scissors
+  }
+];
+
+const OS_MODES: Array<{
+  id: OSCreationPresetMode;
+  label: string;
+  badge: string;
+  targetHref: string;
+  targetStudioKey: string;
+  targetLabel: string;
+  defaultScenes: number;
+  placeholder: string;
+  examples: string[];
+}> = [
+  {
+    id: "AFFILIATE",
+    label: "🛒 คลิปขายของ & ปักตะกร้า",
+    badge: "ส่งไป ShopClip Studio",
+    targetHref: "/affiliate",
+    targetStudioKey: "affiliate",
+    targetLabel: "ShopClip Studio (ปักตะกร้า)",
+    defaultScenes: 5,
+    placeholder: "ระบุสินค้า จุดเด่น หรือโปรโมชัน เช่น: เซรั่มกันแดดหน้าฉ่ำ ลด 50% เหลือ 199 ส่งฟรี, รอกตกปลาตีไกลไม่ฟู่...",
+    examples: [
+      "กันแดดเนื้อเซรั่ม ทาแล้วหน้าฉ่ำไม่วอก กันน้ำกันเหงื่อ ปักตะกร้าลด 50% เหลือ 199.-",
+      "รอกหยดน้ำบอดี้คาร์บอน ตีไกลลื่นหัวแตก สายตกปลาช่อนต้องมี",
+      "เซ็ตข้าวกล่องคลีนอกไก่ซูวี 5 กล่อง 299 บาท เวฟ 2 นาทีฉ่ำอร่อยเหมือนเชฟทำสด"
+    ]
+  },
+  {
+    id: "SHORT_FILM",
+    label: "🎬 หนังสั้น & ซีรีส์หลายตอน",
+    badge: "ส่งไป CineSeries Studio",
+    targetHref: "/short-film",
+    targetStudioKey: "short-film",
+    targetLabel: "CineSeries Studio (หนังสั้น)",
+    defaultScenes: 6,
+    placeholder: "ระบุพล็อตเรื่อง ตัวละคร และอารมณ์เรื่อง เช่น: หนังสั้นดราม่าพ่อลูกในร้านก๋วยเตี๋ยวโบราณ หักมุมซึ้งๆ...",
+    examples: [
+      "หนังสั้นดราม่าพ่อลูกในร้านก๋วยเตี๋ยวโบราณ หักมุมซึ้งกินใจตอนจบ",
+      "หนังสั้นโรแมนติกพบกันโดยบังเอิญที่คาเฟ่เรือนกระจกเชียงรายท่ามกลางสายฝน",
+      "ละครสั้นประธานบริษัทปลอมตัวมาขับซาเล้งลองใจพนักงานโชว์รูมรถ"
+    ]
+  },
+  {
+    id: "MV_SONG",
+    label: "🎵 ทำ MV เพลง & คาราโอเกะ",
+    badge: "ส่งไป BeatVerse Studio",
+    targetHref: "/mv-studio",
+    targetStudioKey: "mv-studio",
+    targetLabel: "BeatVerse Studio (ทำ MV เพลง)",
+    defaultScenes: 8,
+    placeholder: "ระบุชื่อเพลง แนวเพลง คาแรคเตอร์นักร้อง หรือวางเนื้อเพลง...",
+    examples: [
+      "MV เพลงอินดี้ป๊อปอบอุ่น 'ใจมันไปทางเธอ' นางเอกสาววัย 22 ในคาเฟ่เรือนกระจกและสวนแสงเย็น",
+      "MV เพลงลูกทุ่งล้านนาร่วมสมัย บรรยากาศดอยเชียงรายยามเช้าหมอกจางๆ",
+      "MV เพลงเศร้าอกหัก เดินตากฝนใต้แสงไฟนีออนกรุงเทพยามค่ำคืน"
+    ]
+  },
+  {
+    id: "COMMERCIAL",
+    label: "📺 โฆษณาแบรนด์พรีเมียม",
+    badge: "ส่งไป AdMaster Studio",
+    targetHref: "/commercial",
+    targetStudioKey: "commercial",
+    targetLabel: "AdMaster Studio (โฆษณาแบรนด์)",
+    defaultScenes: 8,
+    placeholder: "ระบุสินค้าหรือบริการที่ต้องการโฆษณาระดับพรีเมียม เช่น: อาหารคลีนเพื่อสุขภาพ 7 วัน, บริการล้างแอร์บ้านพรีเมียม...",
+    examples: [
+      "โฆษณาอาหารคลีนเพื่อสุขภาพ 7 วัน อกไก่ซูวีและแซลมอนย่าง เสิร์ฟร้อนในคอนโดหรู",
+      "โฆษณาบริการล้างแอร์บ้านพรีเมียม ทีมช่างมืออาชีพ สะอาดไร้ฝุ่น เย็นฉ่ำประหยัดไฟ",
+      "โฆษณาคาเฟ่มัทฉะพรีเมียมเชียงราย ชงสดแก้วต่อแก้ว บรรยากาศสวนญี่ปุ่น"
+    ]
+  },
+  {
+    id: "VIRAL_SUBTITLE",
+    label: "✂️ บทพูดคลิปไวรัล & ทำซับ",
+    badge: "ส่งไป AutoCut & Sub",
+    targetHref: "/subtitles",
+    targetStudioKey: "subtitles",
+    targetLabel: "AutoCut & Sub (ตัดเงียบ/ทำซับ)",
+    defaultScenes: 5,
+    placeholder: "ระบุหัวข้อคลิปพูดหน้ากล้อง ความรู้ หรือทริคสั้นๆ ที่ต้องการบทพูดพร้อมซับไตเติล...",
+    examples: [
+      "3 เทคนิคใช้ AI ช่วยทำคลิปขายของปักตะกร้าให้ยอดพุ่งโดยไม่ต้องออกกองถ่ายเอง",
+      "วิธีเช็คสุขภาพแบตเตอรี่รถยนต์ไฟฟ้าก่อนเดินทางไกล ฉบับเข้าใจง่ายใน 30 วินาที",
+      "5 ประโยคเปิดคลิป Hook หยุดนิ้วคนดูบน TikTok ตั้งแต่ 3 วินาทีแรก"
+    ]
+  },
+  {
+    id: "CAR_HANDOVER",
+    label: "🚗 ส่งมอบรถใหม่ & โชว์รูม",
+    badge: "ส่งไป Director Skills",
+    targetHref: "/skills-hub",
+    targetStudioKey: "skills-hub",
+    targetLabel: "Director Skills (สกิลผู้กำกับ)",
+    defaultScenes: 6,
+    placeholder: "ระบุรุ่นรถ สีรถ ชื่อลูกค้า หรือโปรโมชัน เช่น: ส่งมอบรถ Mazda CX-6e สีขาวมุก โบว์แดงยักษ์ ฟีลอบอุ่นครอบครัว...",
+    examples: [
+      "พิธีส่งมอบรถใหม่ Mazda CX-6e สีขาวมุก ติดโบว์แดงยักษ์ ส่งมอบกุญแจพร้อมช่อดอกไม้ ขับออกช่วง Golden Hour",
+      "รีวิวเจาะลึกรถไฟฟ้า BYD Sealion 7 ในโชว์รูม 6 จังหวะหยุดนิ้ว โชว์ไฟหน้า Matrix LED และห้องโดยสารหรู",
+      "โปรออกรถ 0 บาท ดอกเบี้ยพิเศษ โควต้า 3 คันสุดท้ายของเดือน"
+    ]
+  }
+];
+
+function enforceSinglePoliteParticle(text: string, particle: "ครับ" | "ค่ะ"): string {
+  if (!text) return "";
+  let cleaned = text
+    .replace(/ครับ\s*\/\s*ค่ะ/g, particle)
+    .replace(/ค่ะ\s*\/\s*ครับ/g, particle);
+  if (particle === "ครับ") {
+    cleaned = cleaned.replace(/นะคะ/g, "นะครับ").replace(/ค่ะ/g, "ครับ").replace(/คะ/g, "ครับ");
+  } else {
+    cleaned = cleaned.replace(/นะครับ/g, "นะคะ").replace(/ครับ/g, "ค่ะ");
+  }
+  return cleaned;
+}
+
+export default function NovaBrainPage() {
+  const router = useRouter();
+  const { activeHandoff, setActiveHandoff, saveToVault } = useHub();
+  const { showToast } = useToast();
+
+  const [selectedMode, setSelectedMode] = useState<OSCreationPresetMode>("AFFILIATE");
+  const [briefInput, setBriefInput] = useState("");
+  const [aspectRatio, setAspectRatio] = useState<"9:16" | "16:9">("9:16");
+  const [sceneCount, setSceneCount] = useState<number>(5);
+  const [politeParticle, setPoliteParticle] = useState<"ครับ" | "ค่ะ">("ครับ");
+  const [productPrice, setProductPrice] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const [currentPayload, setCurrentPayload] = useState<HubHandoffPayload | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [ttsBusyScene, setTtsBusyScene] = useState<number | null>(null);
+  const [imgBusyScene, setImgBusyScene] = useState<number | null>(null);
+  const [isRestored, setIsRestored] = useState(false);
+
+  const activeModeConfig = OS_MODES.find((m) => m.id === selectedMode) || OS_MODES[0];
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const savedOS = await loadStudioState<any>("os-brain");
+        if (mounted && savedOS) {
+          if (savedOS.selectedMode) setSelectedMode(savedOS.selectedMode);
+          if (savedOS.briefInput !== undefined) setBriefInput(savedOS.briefInput);
+          if (savedOS.aspectRatio) setAspectRatio(savedOS.aspectRatio);
+          if (savedOS.sceneCount) setSceneCount(Number(savedOS.sceneCount));
+          if (savedOS.politeParticle) setPoliteParticle(savedOS.politeParticle);
+          if (savedOS.productPrice !== undefined) setProductPrice(savedOS.productPrice);
+          if (savedOS.currentPayload) setCurrentPayload(savedOS.currentPayload);
+        } else if (mounted && activeHandoff) {
+          setCurrentPayload(activeHandoff);
+        }
+      } catch {} finally {
+        if (mounted) setIsRestored(true);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [activeHandoff]);
+
+  useEffect(() => {
+    if (!isRestored) return;
+    saveStudioState("os-brain", {
+      selectedMode,
+      briefInput,
+      aspectRatio,
+      sceneCount,
+      politeParticle,
+      productPrice,
+      currentPayload
+    });
+  }, [isRestored, selectedMode, briefInput, aspectRatio, sceneCount, politeParticle, productPrice, currentPayload]);
+
+  const handleSelectMode = (mode: OSCreationPresetMode) => {
+    setSelectedMode(mode);
+    const cfg = OS_MODES.find((m) => m.id === mode);
+    if (cfg) setSceneCount(cfg.defaultScenes);
+  };
+
+  const handleSwitchPoliteParticle = (nextParticle: "ครับ" | "ค่ะ") => {
+    setPoliteParticle(nextParticle);
+    if (currentPayload) {
+      const updatedScenes = currentPayload.scenes.map((s) => ({
+        ...s,
+        voiceoverThai: enforceSinglePoliteParticle(s.voiceoverThai, nextParticle)
+      }));
+      const nextPayload: HubHandoffPayload = {
+        ...currentPayload,
+        hook3Sec: enforceSinglePoliteParticle(currentPayload.hook3Sec, nextParticle),
+        fullScriptThai: updatedScenes.map((s) => s.voiceoverThai).join(" "),
+        scenes: updatedScenes,
+        updatedAt: new Date().toISOString()
+      };
+      setCurrentPayload(nextPayload);
+      setActiveHandoff(nextPayload);
+      showToast(`เปลี่ยนคำลงท้ายทุกฉากเป็น "${nextParticle}" ล้วนเรียบร้อย!`, "success");
+    }
+  };
+
+  const singleMasterPrompt = useMemo(() => {
+    if (!currentPayload || !currentPayload.scenes?.length) return "";
+    return [
+      `=== NOVA BRAIN · SINGLE MASTER PROMPT ===`,
+      `TITLE: ${currentPayload.title} | MODE: ${selectedMode} | RATIO: ${currentPayload.aspectRatio}`,
+      `POLITE PARTICLE LOCK: "${politeParticle}" ONLY | TOTAL SHOTS: ${currentPayload.scenes.length}`,
+      `3-SEC HOOK: "${currentPayload.hook3Sec}"`,
+      `=========================================`,
+      ...currentPayload.scenes.map(
+        (s) =>
+          `[SHOT ${String(s.sceneNumber).padStart(2, "0")} | ${s.timecode || `${s.durationSec}s`}] ${s.title}\n` +
+          `• Visual Prompt (EN): ${s.visualPromptEn}\n` +
+          `• Camera/Motion (EN): ${s.motionPromptEn}\n` +
+          `• บทพากย์ไทย (${politeParticle}): "${s.voiceoverThai}"\n` +
+          `• ข้อความบนจอ: "${s.onScreenText}"`
+      )
+    ].join("\n\n");
+  }, [currentPayload, selectedMode, politeParticle]);
+
+  const handleGenerateFromOS = async () => {
+    const cleanBrief = briefInput.trim();
+    if (!cleanBrief) {
+      showToast(`กรุณาพิมพ์โจทย์หรือเลือกตัวอย่างโจทย์ก่อน${politeParticle}`, "info");
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const goalMap: Record<OSCreationPresetMode, string> = {
+        AFFILIATE: "COMMERCIAL",
+        SHORT_FILM: "SHORT_FILM",
+        MV_SONG: "MV_KARAOKE",
+        CAR_HANDOVER: "COMMERCIAL",
+        COMMERCIAL: "COMMERCIAL",
+        VIRAL_SUBTITLE: "VIRAL_POV"
+      };
+
+      const res = await fetch("/api/ai/easy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "GENERATE",
+          prompt: `${cleanBrief}${productPrice ? ` (ราคา/โปรโมชัน: ${productPrice})` : ""} [บังคับใช้คำลงท้าย "${politeParticle}" เท่านั้น ห้ามใช้ "ครับ/ค่ะ" เด็ดขาด]`,
+          format: "VIDEO",
+          aiMode: "AI_FLOW",
+          aspectRatio,
+          contentGoal: goalMap[selectedMode],
+          sceneCount: String(sceneCount)
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const bp = data?.blueprint;
+      const rawScenes = bp?.video_blueprint?.scenes || [];
+
+      const mappedScenes: HubSceneItem[] =
+        res.ok && rawScenes.length > 0
+          ? Array.from({ length: sceneCount }).map((_, idx) => {
+              const s = rawScenes[idx] || rawScenes[idx % rawScenes.length] || {};
+              return {
+                sceneNumber: idx + 1,
+                title: s.scene_role || s.what_to_shoot || `ฉากที่ ${idx + 1}`,
+                durationSec: Number(s.duration_sec) || 5,
+                timecode: `00:${String(idx * 5).padStart(2, "0")} - 00:${String((idx + 1) * 5).padStart(2, "0")}`,
+                voiceoverThai: enforceSinglePoliteParticle(
+                  s.voiceover_text || s.what_to_shoot || "",
+                  politeParticle
+                ),
+                onScreenText: s.on_screen_text || "",
+                visualPromptEn:
+                  s.flow_prompt ||
+                  `[TOPIC LOCK: ${cleanBrief}] Cinematic ${aspectRatio} video shot ${idx + 1} of ${cleanBrief}, ultra-realistic 8k lighting, zero in-image text, zero unrelated objects`,
+                motionPromptEn: s.camera_angle || "Smooth cinematic gimbal push-in, 4K 60fps",
+                cameraAngle: s.camera_angle || "Medium Close-Up"
+              };
+            })
+          : Array.from({ length: sceneCount }).map((_, idx) => ({
+              sceneNumber: idx + 1,
+              title: idx === 0 ? "ช็อตที่ 1: Hook หยุดนิ้ว 3 วิแรก" : idx === sceneCount - 1 ? `ช็อตที่ ${idx + 1}: บทสรุป & Call to Action` : `ช็อตที่ ${idx + 1}: ดำเนินเรื่อง / โชว์จุดเด่น`,
+              durationSec: 5,
+              timecode: `00:${String(idx * 5).padStart(2, "0")} - 00:${String((idx + 1) * 5).padStart(2, "0")}`,
+              voiceoverThai: enforceSinglePoliteParticle(
+                idx === 0
+                  ? `ใครที่กำลังสนใจ ${cleanBrief} หยุดดูคลิปนี้ให้จบก่อนเลยนะ${politeParticle}!`
+                  : idx === sceneCount - 1
+                  ? `ห้ามพลาดสำหรับ ${cleanBrief} ${productPrice ? `โปรพิเศษ ${productPrice}` : ""} กดติดตามหรือสั่งซื้อได้เลยนะ${politeParticle}!`
+                  : `จุดเด่นสำคัญช็อตที่ ${idx + 1} ของ ${cleanBrief} ที่หลายคนยังไม่เคยรู้มาก่อน${politeParticle}`,
+                politeParticle
+              ),
+              onScreenText: idx === sceneCount - 1 && productPrice ? `🔥 ${productPrice}` : cleanBrief.slice(0, 28),
+              visualPromptEn: `[TOPIC LOCK: ${cleanBrief}] Ultra-realistic 8K ${aspectRatio} cinematic shot ${idx + 1} of ${sceneCount} featuring ${cleanBrief}, studio lighting, zero in-image text, zero unrelated objects`,
+              motionPromptEn: "Smooth 60fps commercial camera motion",
+              cameraAngle: "Medium Shot"
+            }));
+
+      const fullScript = mappedScenes.map((s) => s.voiceoverThai).join(" ");
+      const payload: HubHandoffPayload = {
+        id: `nova-${Date.now()}`,
+        title: bp?.title || cleanBrief.slice(0, 65),
+        topic: cleanBrief,
+        aspectRatio,
+        hook3Sec: mappedScenes[0]?.voiceoverThai || cleanBrief,
+        concept: bp?.concept || `สร้างโดย Nova Brain โหมด ${activeModeConfig.label}`,
+        fullScriptThai: fullScript,
+        scenes: mappedScenes,
+        productInfo: {
+          productName: cleanBrief.slice(0, 50),
+          price: productPrice || "โปรโมชันพิเศษวันนี้",
+          sellingPoints: [cleanBrief],
+          promoBadge: productPrice || `กดสั่งที่ตะกร้าซ้ายล่างได้เลย${politeParticle}!`
+        },
+        caption: `🔥 ${cleanBrief}\n\n${fullScript}`,
+        hashtags: ["#NovaStudio", "#สร้างคลิปAI", "#คลิปไวรัล"],
+        sourceDept: "brain",
+        updatedAt: new Date().toISOString()
+      };
+
+      setCurrentPayload(payload);
+      setActiveHandoff(payload);
+      saveToVault({
+        id: payload.id,
+        title: payload.title,
+        department: activeModeConfig.targetStudioKey,
+        departmentLabel: activeModeConfig.targetLabel,
+        aspectRatio,
+        payload
+      });
+      showToast(`คิดสคริปต์และแยก ${mappedScenes.length} ช็อตเรียบร้อย!`, "success");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleDirectSendToApp = async (targetStudioKey: string, targetHref: string, targetLabel: string) => {
+    if (!currentPayload) return;
+    setActiveHandoff(currentPayload);
+
+    try {
+      if (targetStudioKey === "affiliate") {
+        const prev = (await loadStudioState<any>("affiliate")) || {};
+        await saveStudioState("affiliate", {
+          ...prev,
+          productName: currentPayload.productInfo?.productName || currentPayload.title,
+          priceBadge: currentPayload.productInfo?.price || productPrice || "ลดพิเศษ 50% · ส่งฟรีวันนี้",
+          sellingPoints: currentPayload.topic,
+          aspectRatio: currentPayload.aspectRatio,
+          sceneCount: currentPayload.scenes.length,
+          politeParticle,
+          payload: currentPayload
+        });
+      } else if (targetStudioKey === "short-film") {
+        const prev = (await loadStudioState<any>("short-film")) || {};
+        await saveStudioState("short-film", {
+          ...prev,
+          title: currentPayload.title,
+          logline: currentPayload.topic,
+          aspectRatio: currentPayload.aspectRatio,
+          episodes: [
+            {
+              epNumber: 1,
+              epTitle: `EP.1: ${currentPayload.title}`,
+              targetDurationSec: currentPayload.scenes.length * 8,
+              scenes: currentPayload.scenes.map((s, idx) => ({
+                id: `ep1-sc${idx + 1}`,
+                sceneNumber: idx + 1,
+                actLabel: idx === 0 ? "Act 1: เปิดเรื่อง" : idx === currentPayload.scenes.length - 1 ? "Act 3: บทสรุป" : "Act 2: ดำเนินเรื่อง",
+                durationSec: 8,
+                locationName: "ฉากหลักตามเนื้อเรื่อง",
+                actorName: "ตัวละครหลัก",
+                voiceId: politeParticle === "ครับ" ? "pNInz6obpgDQGcFmaJgB" : "21m00Tcm4TlvDq8ikWAM",
+                dialogueThai: s.voiceoverThai,
+                actionThai: s.title,
+                cameraAngle: s.cameraAngle || "Cinematic Medium Shot",
+                visualPromptEn: s.visualPromptEn,
+                videoPromptEn: `${s.visualPromptEn} | Camera Motion: ${s.motionPromptEn}`
+              }))
+            }
+          ]
+        });
+      } else if (targetStudioKey === "mv-studio") {
+        const prev = (await loadStudioState<any>("mv-studio")) || {};
+        await saveStudioState("mv-studio", {
+          ...prev,
+          songTitle: currentPayload.title,
+          lyricsRaw: currentPayload.scenes.map((s) => s.voiceoverThai).join("\n"),
+          conceptPrompt: currentPayload.topic,
+          aspectRatio: currentPayload.aspectRatio,
+          scenes: currentPayload.scenes.map((s, idx) => ({
+            sceneNumber: idx + 1,
+            timecode: s.timecode || `00:${String(idx * 5).padStart(2, "0")} - 00:${String((idx + 1) * 5).padStart(2, "0")}`,
+            durationClipSec: 5,
+            sceneType: idx % 2 === 0 ? "SINGING_LIPSYNC" : "STORY_ACTING",
+            lyricLineThai: s.voiceoverThai,
+            storyActionThai: s.title,
+            cameraMove: s.motionPromptEn || "Smooth Gimbal Push-In",
+            imagePromptEn: s.visualPromptEn,
+            videoPromptEn: s.visualPromptEn,
+            status: "DONE"
+          }))
+        });
+      } else if (targetStudioKey === "subtitles") {
+        const prev = (await loadStudioState<any>("subtitles")) || {};
+        let cursor = 0;
+        const segments = currentPayload.scenes.map((s, idx) => {
+          const dur = s.durationSec || 3.5;
+          const seg = {
+            id: `sub-os-${idx + 1}`,
+            index: idx + 1,
+            start: Number(cursor.toFixed(2)),
+            end: Number((cursor + dur).toFixed(2)),
+            text: s.voiceoverThai,
+            words: s.voiceoverThai.split(/\s+/).filter(Boolean).map((w, wIdx, arr) => ({
+              word: w,
+              start: Number((cursor + (wIdx * dur) / Math.max(1, arr.length)).toFixed(2)),
+              end: Number((cursor + ((wIdx + 1) * dur) / Math.max(1, arr.length)).toFixed(2))
+            }))
+          };
+          cursor += dur;
+          return seg;
+        });
+        await saveStudioState("subtitles", { ...prev, segments });
+      }
+    } catch {}
+
+    showToast(`ส่งสคริปต์และฝังข้อมูลเข้า "${targetLabel}" เรียบร้อย!`, "success");
+    router.push(targetHref);
+  };
+
+  const handleUpdateSceneField = (sceneNumber: number, field: keyof HubSceneItem, value: string) => {
+    if (!currentPayload) return;
+    const cleanVal = field === "voiceoverThai" ? enforceSinglePoliteParticle(value, politeParticle) : value;
+    const nextScenes = currentPayload.scenes.map((sc) =>
+      sc.sceneNumber === sceneNumber ? { ...sc, [field]: cleanVal } : sc
+    );
+    const updated: HubHandoffPayload = {
+      ...currentPayload,
+      scenes: nextScenes,
+      fullScriptThai: nextScenes.map((s) => s.voiceoverThai).join(" "),
+      updatedAt: new Date().toISOString()
+    };
+    setCurrentPayload(updated);
+    setActiveHandoff(updated);
+  };
+
+  const handleGenerateSceneVoice = async (scene: HubSceneItem) => {
+    if (!scene.voiceoverThai.trim()) return;
+    setTtsBusyScene(scene.sceneNumber);
+    try {
+      const res = await fetch("/api/ai/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: scene.voiceoverThai,
+          voiceId: politeParticle === "ครับ" ? "pNInz6obpgDQGcFmaJgB" : "21m00Tcm4TlvDq8ikWAM",
+          mode: "generate_single"
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.audioBase64) {
+        handleUpdateSceneField(scene.sceneNumber, "audioUrl", `data:audio/mpeg;base64,${data.audioBase64}`);
+        showToast(`สร้างเสียงพากย์ฉากที่ ${scene.sceneNumber} สำเร็จ!`, "success");
+      }
+    } finally {
+      setTtsBusyScene(null);
+    }
+  };
+
+  const handleGenerateSceneImage = async (scene: HubSceneItem) => {
+    setImgBusyScene(scene.sceneNumber);
+    try {
+      const res = await fetch("/api/ai/image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: scene.visualPromptEn,
+          aspectRatio: currentPayload?.aspectRatio || aspectRatio
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.imageUrl) {
+        handleUpdateSceneField(scene.sceneNumber, "imageUrl", data.imageUrl);
+        showToast(`เจนภาพฉากที่ ${scene.sceneNumber} สำเร็จ!`, "success");
+      }
+    } finally {
+      setImgBusyScene(null);
+    }
+  };
+
+  const handleExportMasterScriptFile = (ext: "txt" | "json") => {
+    if (!currentPayload) return;
+    const safeName = (currentPayload.title || "Nova_Brain_Script").replace(/[^a-zA-Z0-9ก-๙_-]/g, "_");
+    const content = ext === "json" ? JSON.stringify({ ...currentPayload, singleMasterPrompt }, null, 2) : singleMasterPrompt;
+    const blob = new Blob([content], {
+      type: ext === "json" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeName}_${currentPayload.scenes.length}shots.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`บันทึกไฟล์สคริปต์ .${ext.toUpperCase()} ลงเครื่องเรียบร้อย!`, "success");
+  };
+
+  return (
+    <div className="space-y-6 pb-12">
+      {/* Universal Clip History, In-Web Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="brain"
+        studioName="Nova Brain (สมองกลคิดคอนเทนต์)"
+        currentTitle={currentPayload?.title}
+        currentTopic={currentPayload?.topic}
+        currentAspectRatio={currentPayload?.aspectRatio || aspectRatio}
+        currentScenes={currentPayload?.scenes || []}
+        onSelectSavedProject={(proj) => {
+          setCurrentPayload(proj.payload);
+          setBriefInput(proj.payload.topic);
+          showToast(`เปิดสคริปต์ "${proj.title}" เรียบร้อย!`, "success");
+        }}
+      />
+
+      {/* Main Nova Brain Script Generator */}
+      <section className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 dark:border-zinc-800 pb-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>NOVA BRAIN · สมองกลคิดคอนเทนต์ & เขียนสคริปต์กลาง</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+              คิดไอเดีย เขียนบทพากย์ไทย แยกช็อตสตอรี่บอร์ด แล้วส่งต่อเข้าสตูดิโอหรือตัดคลิปในเว็บได้ทันที
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              หน้านี้แยกออกมาสำหรับการคิดสคริปต์โดยเฉพาะ · คิดเสร็จแล้วเลือกได้ว่าจะ (1) ส่งต่อเข้าสตูดิโอเฉพาะทาง (2) กดเรนเดอร์ตัดคลิปในหน้าเว็บด้านบน หรือ (3) ก๊อป Prompt ไป Google Flow
+            </p>
+          </div>
+
+          {currentPayload && (
+            <button
+              type="button"
+              onClick={async () => {
+                setBriefInput("");
+                setCurrentPayload(null);
+                await saveStudioState("os-brain", null);
+                showToast("ล้างกระดาน Nova Brain เพื่อเริ่มคิดงานใหม่แล้ว", "info");
+              }}
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold inline-flex items-center gap-1.5 self-start cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-red-500" />
+              <span>🆕 ล้างกระดานคิดงานใหม่</span>
+            </button>
+          )}
+        </div>
+
+        {/* Step 1: Select Content Mode */}
+        <div className="space-y-2">
+          <label className="block text-xs font-extrabold text-slate-700 dark:text-zinc-300">
+            ขั้นที่ 1: เลือกประเภทคลิปที่ต้องการให้ Nova Brain คิดสคริปต์ให้
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {OS_MODES.map((mode) => {
+              const active = selectedMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => handleSelectMode(mode.id)}
+                  className={`p-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer ${
+                    active
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                      : "bg-slate-50 dark:bg-zinc-800/70 text-slate-800 dark:text-zinc-200 border-slate-200 dark:border-zinc-700 hover:border-emerald-400"
+                  }`}
+                >
+                  <div className="text-xs font-extrabold leading-snug">{mode.label}</div>
+                  <div className={`text-[10px] mt-1 font-mono ${active ? "text-emerald-100" : "text-slate-500 dark:text-zinc-400"}`}>
+                    {mode.badge}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Step 2: Brief Input & Controls */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-8 space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-extrabold text-slate-700 dark:text-zinc-300">
+                ขั้นที่ 2: พิมพ์โจทย์ สินค้า พล็อตเรื่อง หรือไอเดียของคุณ
+              </label>
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                สตูดิโอปลายทาง: {activeModeConfig.targetLabel}
+              </span>
+            </div>
+
+            <textarea
+              rows={3}
+              value={briefInput}
+              onChange={(e) => setBriefInput(e.target.value)}
+              placeholder={activeModeConfig.placeholder}
+              className="w-full rounded-xl bg-slate-50 dark:bg-zinc-800/90 border border-slate-300 dark:border-zinc-700 px-4 py-3 text-sm text-slate-900 dark:text-white"
+            />
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[11px] font-bold text-slate-400">ตัวอย่างโจทย์กดลองได้:</span>
+              {activeModeConfig.examples.map((ex, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setBriefInput(ex)}
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 cursor-pointer text-left"
+                >
+                  &ldquo;{ex.slice(0, 48)}...&rdquo;
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 flex flex-col justify-between gap-2.5 bg-slate-50 dark:bg-zinc-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-zinc-700/70">
+            <div className="space-y-2.5">
+              <div>
+                <label className="block text-[11px] font-extrabold text-slate-700 dark:text-zinc-300 mb-1">
+                  คำลงท้ายบทพากย์ (ล็อกคำเดียว ห้ามปน ครับ/ค่ะ)
+                </label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchPoliteParticle("ครับ")}
+                    className={`py-1.5 px-2.5 rounded-lg text-xs font-extrabold border cursor-pointer ${
+                      politeParticle === "ครับ"
+                        ? "bg-slate-900 text-white dark:bg-emerald-600 border-slate-900"
+                        : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200"
+                    }`}
+                  >
+                    👨 ลงท้าย &ldquo;ครับ&rdquo;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchPoliteParticle("ค่ะ")}
+                    className={`py-1.5 px-2.5 rounded-lg text-xs font-extrabold border cursor-pointer ${
+                      politeParticle === "ค่ะ"
+                        ? "bg-slate-900 text-white dark:bg-emerald-600 border-slate-900"
+                        : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200"
+                    }`}
+                  >
+                    👩 ลงท้าย &ldquo;ค่ะ&rdquo;
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-extrabold text-slate-700 dark:text-zinc-300 mb-1">
+                    สัดส่วนภาพ
+                  </label>
+                  <select
+                    value={aspectRatio}
+                    onChange={(e) => setAspectRatio(e.target.value as "9:16" | "16:9")}
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700"
+                  >
+                    <option value="9:16">📱 9:16 แนวตั้ง</option>
+                    <option value="16:9">🖥️ 16:9 แนวนอน</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-extrabold text-slate-700 dark:text-zinc-300 mb-1">
+                    จำนวนช็อต
+                  </label>
+                  <select
+                    value={sceneCount}
+                    onChange={(e) => setSceneCount(Number(e.target.value))}
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700"
+                  >
+                    <option value={4}>4 ช็อต</option>
+                    <option value={5}>5 ช็อต</option>
+                    <option value={6}>6 ช็อต</option>
+                    <option value={8}>8 ช็อต</option>
+                    <option value={10}>10 ช็อต</option>
+                    <option value={12}>12 ช็อต</option>
+                    <option value={20}>20 ช็อต</option>
+                    <option value={30}>30 ช็อต</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={handleGenerateFromOS}
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+            >
+              {isGenerating ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>กำลังคิดสคริปต์ {sceneCount} ช็อต...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  <span>⚡ คิดคอนเทนต์ + แยก {sceneCount} ช็อตทันที</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Step 3: Output Handoff & Single Master Prompt */}
+        {currentPayload && (
+          <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-zinc-800">
+            <div className="p-4 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border-2 border-emerald-400/70 dark:border-emerald-800 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                    🚀 ขั้นที่ 3: ส่งสคริปต์นี้ไปทำต่อในสตูดิโอเฉพาะทาง (ฝังข้อมูลให้อัตโนมัติ)
+                  </span>
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    สคริปต์ &ldquo;{currentPayload.title}&rdquo; ({currentPayload.scenes.length} ช็อต) พร้อมส่งต่อแล้ว:
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleDirectSendToApp(
+                      activeModeConfig.targetStudioKey,
+                      activeModeConfig.targetHref,
+                      activeModeConfig.targetLabel
+                    )
+                  }
+                  className="min-h-[42px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 self-start cursor-pointer"
+                >
+                  <span>ส่งเข้า {activeModeConfig.targetLabel} ทันที</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {TARGET_STUDIOS.map((app) => {
+                  const Icon = app.icon;
+                  return (
+                    <button
+                      key={app.id}
+                      type="button"
+                      onClick={() => handleDirectSendToApp(app.studioKey, app.href, app.title)}
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-emerald-600 hover:text-white text-slate-800 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>ส่งไป {app.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 1-Click Single Master Prompt */}
+            <div className="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/80 space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500 text-slate-950">
+                    1-CLICK SINGLE MASTER PROMPT
+                  </span>
+                  <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-1">
+                    พรอมต์รวมชุดเดียวครบทั้ง {currentPayload.scenes.length} ช็อต (สำหรับก๊อปไปวางใน Google Flow หรือบันทึกเก็บไว้)
+                  </h4>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(singleMasterPrompt);
+                      setCopiedId("os-master-prompt");
+                      showToast(`คัดลอก Single Master Prompt (${currentPayload.scenes.length} ช็อต) แล้ว!`, "success");
+                      setTimeout(() => setCopiedId(null), 2000);
+                    }}
+                    className="min-h-[38px] px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedId === "os-master-prompt" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>📋 คัดลอก Single Master Prompt</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExportMasterScriptFile("txt")}
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <FileDown className="w-3.5 h-3.5" />
+                    <span>บันทึก .TXT</span>
+                  </button>
+                </div>
+              </div>
+              <textarea
+                readOnly
+                rows={4}
+                value={singleMasterPrompt}
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-amber-200 dark:border-zinc-700 text-[11px] font-mono text-slate-800 dark:text-zinc-200"
+              />
+            </div>
+
+            {/* Individual Shots Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {currentPayload.scenes.map((scene) => (
+                <div
+                  key={scene.sceneNumber}
+                  className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 p-3.5 space-y-2.5 flex flex-col justify-between"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-900 dark:bg-emerald-600 text-white font-mono text-[11px] font-bold">
+                        ช็อต {String(scene.sceneNumber).padStart(2, "0")}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-500">{scene.durationSec}s</span>
+                    </div>
+                    <input
+                      type="text"
+                      value={scene.title}
+                      onChange={(e) => handleUpdateSceneField(scene.sceneNumber, "title", e.target.value)}
+                      className="w-full px-2 py-1 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-xs font-extrabold"
+                    />
+                    {scene.imageUrl && (
+                      <div className="rounded-lg overflow-hidden border border-slate-200 bg-black aspect-video">
+                        <img src={scene.imageUrl} alt={scene.title} className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <textarea
+                      rows={2}
+                      value={scene.voiceoverThai}
+                      onChange={(e) => handleUpdateSceneField(scene.sceneNumber, "voiceoverThai", e.target.value)}
+                      className="w-full rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 p-2 text-xs"
+                    />
+                    {scene.audioUrl && <audio controls src={scene.audioUrl} className="w-full h-8" />}
+                    <textarea
+                      rows={2}
+                      value={scene.visualPromptEn}
+                      onChange={(e) => handleUpdateSceneField(scene.sceneNumber, "visualPromptEn", e.target.value)}
+                      className="w-full rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 p-2 text-[11px] font-mono"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={imgBusyScene === scene.sceneNumber}
+                        onClick={() => handleGenerateSceneImage(scene)}
+                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{imgBusyScene === scene.sceneNumber ? "รอ..." : "เจนภาพ"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={ttsBusyScene === scene.sceneNumber}
+                        onClick={() => handleGenerateSceneVoice(scene)}
+                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Volume2 className="w-3.5 h-3.5 text-blue-600" />
+                        <span>{ttsBusyScene === scene.sceneNumber ? "รอ..." : "พากย์"}</span>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(scene.visualPromptEn);
+                        showToast(`ก๊อป Prompt ช็อต ${scene.sceneNumber} แล้ว!`, "success");
+                      }}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>ก๊อปช็อตนี้</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

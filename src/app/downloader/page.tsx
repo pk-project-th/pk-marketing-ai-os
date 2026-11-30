@@ -24,6 +24,7 @@ import {
   loadStudioState
 } from "@/lib/storage/persistent-media";
 import { useToast } from "@/components/ui/ToastProvider";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
 
 interface InspectEntry {
   url: string;
@@ -518,15 +519,23 @@ export default function PKMediaToolkitPage() {
 
   return (
     <div className="space-y-5 pb-12">
-      {/* Header matching media-toolkit-web/static/index.html */}
+      {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="downloader"
+        studioName="MediaFetch & Convert Tool (โหลดคลิป/แปลงไฟล์)"
+        currentTitle={jobs[0]?.title || "เครื่องมือโหลดลิงก์ & แปลงไฟล์"}
+        currentVideoUrl={jobs.find((j) => j.status === "completed" && j.previewUrl)?.previewUrl}
+      />
+
+      {/* Header */}
       <section className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold shadow-sm">
-            PK
+            MF
           </div>
           <div>
             <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              PK · โหลดลิงก์ & แปลงไฟล์
+              MediaFetch Tool · โหลดลิงก์ & แปลงไฟล์ (หมวดเครื่องมือเสริม Tools)
             </h1>
             <p className="text-xs text-slate-500 dark:text-zinc-400">
               YouTube · Facebook · IG · TikTok · FFmpeg (ฝัง Cookies ถาวร & บันทึกไฟล์ต้นฉบับลงเครื่องจริง)

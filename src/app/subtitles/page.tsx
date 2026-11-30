@@ -26,6 +26,7 @@ import {
   loadStudioState
 } from "@/lib/storage/persistent-media";
 import { useHub } from "@/context/HubContext";
+import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const FONT_OPTIONS = [
@@ -676,8 +677,23 @@ export default function AutoEditKitProPage() {
 
   return (
     <div className="space-y-5 pb-12">
+      {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
+      <StudioClipMonitorAndSocialBar
+        studioId="subtitles"
+        studioName="AutoCut & Sub (ตัดเงียบ/ทำซับ)"
+        currentTitle={fileName || "โปรเจกต์ตัดซับอัตโนมัติ"}
+        currentVideoUrl={renderedMp4Url || videoObjectUrl}
+        currentScenes={subtitles.map((s, idx) => ({
+          sceneNumber: idx + 1,
+          title: `ซับท่อนที่ ${idx + 1}`,
+          voiceoverThai: s.text,
+          onScreenText: s.text,
+          durationSec: Math.max(1, Math.round((s.source_end || 3) - (s.source_start || 0)))
+        }))}
+      />
+
       {/* =====================================================================
-          1. DEEP OBSIDIAN SLATE HEADER BAR (Exact PK Auto Edit Kit Pro Header)
+          1. DEEP OBSIDIAN SLATE HEADER BAR (AutoCut & Sub — Subtitle Studio Pro)
       ===================================================================== */}
       <section
         className="rounded-2xl p-5 sm:p-6 text-white border border-white/10 border-t-white/20 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
@@ -688,10 +704,10 @@ export default function AutoEditKitProPage() {
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-              ⚡ PK Auto Edit Kit
+              ⚡ AutoCut & Sub Tool
             </h1>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              Subtitle Studio Pro
+              Subtitle Studio Pro (หมวดเครื่องมือเสริม Tools)
             </span>
           </div>
           <p className="text-xs text-slate-300 mt-1">
