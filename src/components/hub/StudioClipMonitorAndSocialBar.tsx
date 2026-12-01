@@ -7,23 +7,28 @@ import {
   Upload,
   Sparkles,
   Send,
-  CheckCircle2,
   Clock,
-  MessageSquarePlus,
   ExternalLink,
   Download,
   RefreshCw,
   FolderOpen,
   Share2,
-  Layers,
-  Trash2,
-  Sliders,
   Video,
-  Check
+  Check,
+  Copy,
+  Zap,
+  FileJson,
+  Wrench
 } from "lucide-react";
 import { useHub, HubHandoffPayload, VaultProjectItem } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { saveStudioState, loadStudioState } from "@/lib/storage/persistent-media";
+import {
+  VERIFIED_FLOW_TOOLS,
+  PRO_FLOW_TOOL_UPGRADE_PROMPTS,
+  buildUniversalFlowToolJson,
+  buildUniversalMasterDirectiveText
+} from "@/lib/flow-bridge";
 
 interface TimestampComment {
   id: string;
@@ -45,6 +50,9 @@ interface StudioClipMonitorAndSocialBarProps {
     voiceoverThai?: string;
     onScreenText?: string;
     visualPromptEn?: string;
+    motionPromptEn?: string;
+    cameraAngle?: string;
+    actBadge?: string;
     imageUrl?: string;
     videoUrl?: string;
     audioUrl?: string;
@@ -57,7 +65,7 @@ interface StudioClipMonitorAndSocialBarProps {
 const PIPELINE_STEPS = [
   { id: "idea", label: "ไอเดีย" },
   { id: "script", label: "บท" },
-  { id: "footage", label: "ภาพ/ฟุต" },
+  { id: "footage", label: "ภาพ/Flow" },
   { id: "edit", label: "ตัดต่อ" },
   { id: "ready", label: "พร้อมลง" },
   { id: "posted", label: "ลงแล้ว" }
@@ -82,15 +90,20 @@ export function StudioClipMonitorAndSocialBar({
   const { vaultProjects, saveToVault } = useHub();
   const { showToast } = useToast();
 
-  // Tabs inside the universal bar
-  const [activeTab, setActiveTab] = useState<"history" | "monitor" | "social">("history");
+  // 4 Clean Tabs: History | Flow Bridge (3 Verified Tools) | In-Web Monitor | Social AutoPost
+  const [activeTab, setActiveTab] = useState<"history" | "flow" | "monitor" | "social">("history");
 
   // Rendered or uploaded video inside the web monitor
   const [monitorVideoUrl, setMonitorVideoUrl] = useState<string>(currentVideoUrl);
   const [isRenderingInWeb, setIsRenderingInWeb] = useState(false);
   const [uploadedFootageFiles, setUploadedFootageFiles] = useState<Array<{ name: string; sizeMB: string; dataUrl: string }>>([]);
 
-  // Timestamped comment revision state (Lative Studio screenshot 5 style)
+  // Flow Bridge state
+  const [copiedFlowKey, setCopiedFlowKey] = useState<string | null>(null);
+  const [showUpgradePromptBox, setShowUpgradePromptBox] = useState(false);
+  const flowJsonImportRef = useRef<HTMLInputElement | null>(null);
+
+  // Timestamped comment revision state
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const footageInputRef = useRef<HTMLInputElement | null>(null);
   const [currentTimeSec, setCurrentTimeSec] = useState<number>(0);
@@ -107,7 +120,22 @@ export function StudioClipMonitorAndSocialBar({
   const [isPostingSocial, setIsPostingSocial] = useState(false);
   const [postedCount, setPostedCount] = useState<number>(0);
 
-  // Filter clips belonging to this studio (or show all if brain)
+  // Determine exact verified Flow Tool for this studio
+  const matchedFlowTool =
+    studioId === "mv-studio"
+      ? VERIFIED_FLOW_TOOLS["mv-studio"]
+      : studioId === "short-film"
+      ? VERIFIED_FLOW_TOOLS["short-film"]
+      : VERIFIED_FLOW_TOOLS.commercial;
+
+  const matchedUpgradeSpec =
+    studioId === "mv-studio"
+      ? PRO_FLOW_TOOL_UPGRADE_PROMPTS["mv-studio"]
+      : studioId === "short-film"
+      ? PRO_FLOW_TOOL_UPGRADE_PROMPTS["short-film"]
+      : PRO_FLOW_TOOL_UPGRADE_PROMPTS.commercial;
+
+  // Filter clips belonging to this studio
   const studioClips = vaultProjects.filter((p) => {
     if (studioId === "brain") return true;
     const dept = (p.department || "").toLowerCase();
@@ -139,7 +167,6 @@ export function StudioClipMonitorAndSocialBar({
     }
   }, [currentTitle, currentTopic, currentScenes]);
 
-  // Restore saved MCP webhook URL & comments
   useEffect(() => {
     (async () => {
       const savedMcp = await loadStudioState<string>("nova_mcp_webhook_url");
@@ -159,13 +186,146 @@ export function StudioClipMonitorAndSocialBar({
     })();
   }, [studioId, currentVideoUrl]);
 
-  // Auto-save monitor state
   useEffect(() => {
     saveStudioState(`monitor_${studioId}`, {
       monitorVideoUrl,
       comments
     });
   }, [studioId, monitorVideoUrl, comments]);
+
+  // 1-Click Copy Universal Flow JSON + optionally open exact verified Flow Tool URL
+  const handleCopyFlowJsonAndLaunch = async (targetUrl?: string, targetToolLabel?: string) => {
+    if (currentScenes.length === 0) {
+      showToast("กรุณาสร้างสคริปต์/สตอรี่บอร์ดด้านล่างอย่างน้อย 1 ช็อตก่อนส่งไป Flow Tool ครับ", "info");
+      return;
+    }
+    const jsonStr = buildUniversalFlowToolJson({
+      studioId,
+      title: currentTitle || studioName,
+      topic: currentTopic || currentTitle,
+      aspectRatio: currentAspectRatio,
+      scenes: currentScenes
+    });
+    await navigator.clipboard.writeText(jsonStr);
+    setCopiedFlowKey("json");
+    setTimeout(() => setCopiedFlowKey(null), 2500);
+
+    if (targetUrl) {
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      showToast(
+        `✅ ก๊อปชุดข้อมูลมาตรฐานแล้ว! กดปุ่ม "📋 วางจาก OS" ในหน้า ${targetToolLabel || matchedFlowTool.name} ได้เลย`,
+        "success"
+      );
+    } else {
+      showToast(
+        `✅ คัดลอกชุดข้อมูล JSON มาตรฐาน (${currentScenes.length} ช็อต) แล้ว! นำไปกด "📋 วางจาก OS" ใน Flow Tool ได้เลย`,
+        "success"
+      );
+    }
+  };
+
+  // 1-Click Download .JSON file for Flow Tool (100% immune to iframe clipboard blocks!)
+  const handleDownloadFlowJsonFile = () => {
+    if (currentScenes.length === 0) {
+      showToast("กรุณาสร้างสคริปต์/สตอรี่บอร์ดด้านล่างก่อนดาวน์โหลดไฟล์ .JSON ครับ", "info");
+      return;
+    }
+    const jsonStr = buildUniversalFlowToolJson({
+      studioId,
+      title: currentTitle || studioName,
+      topic: currentTopic || currentTitle,
+      aspectRatio: currentAspectRatio,
+      scenes: currentScenes
+    });
+    const safeName = (currentTitle || studioId || "Nova_Flow")
+      .replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]+/g, "_")
+      .slice(0, 45);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeName}_${currentScenes.length}shots_FlowTool.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`💾 ดาวน์โหลดไฟล์ .JSON สำเร็จ! กดปุ่ม "📂 โหลด .JSON" ในหน้า Flow Tool ได้เลย`, "success");
+  };
+
+  // 1-Click Copy [SHOT 1] Text Directive (for Commercial / CineBoard textareas)
+  const handleCopyDirectiveText = async () => {
+    if (currentScenes.length === 0) {
+      showToast("กรุณาสร้างสคริปต์/สตอรี่บอร์ดก่อนคัดลอกครับ", "info");
+      return;
+    }
+    const textDirective = buildUniversalMasterDirectiveText({
+      title: currentTitle || studioName,
+      aspectRatio: currentAspectRatio,
+      scenes: currentScenes
+    });
+    await navigator.clipboard.writeText(textDirective);
+    setCopiedFlowKey("directive");
+    setTimeout(() => setCopiedFlowKey(null), 2500);
+    showToast(`📝 คัดลอกข้อความ Master Directive ([SHOT 1]..[SHOT ${currentScenes.length}]) แล้ว!`, "success");
+  };
+
+  // Import .JSON backup returned from Flow Tool back into Nova Studio
+  const handleImportJsonFromFlowTool = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const rawScenes = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+        if (rawScenes.length === 0) {
+          showToast("ไฟล์ JSON นี้ไม่มีรายการฉาก (scenes[])", "error");
+          return;
+        }
+        const importedTitle = parsed.project?.name || file.name.replace(/\.json$/i, "");
+        const importedRatio: "9:16" | "16:9" = parsed.aspectRatio === "16:9" ? "16:9" : "9:16";
+        const mappedScenes = rawScenes.map((sc: any, idx: number) => ({
+          sceneNumber: Number(sc.sceneNumber || sc.scene_number) || idx + 1,
+          title: sc.title || sc.actBadge || `ฉากที่ ${idx + 1}`,
+          durationSec: Number(sc.duration || sc.duration_sec) || 5,
+          timecode: sc.timecode || `00:${String(idx * 5).padStart(2, "0")}`,
+          voiceoverThai: String(sc.lyrics || sc.thaiVoiceover || sc.voiceover_text || ""),
+          onScreenText: String(sc.onScreenText || sc.popupBadge || sc.lyrics || ""),
+          visualPromptEn: String(sc.visualPromptEn || sc.prompt || sc.flow_prompt || ""),
+          motionPromptEn: String(sc.motionPromptEn || sc.motionPrompt || sc.cameraBadge || "Smooth 60fps")
+        }));
+
+        const newVaultItem = saveToVault({
+          id: `flow-return-${Date.now()}`,
+          title: importedTitle,
+          department: studioId,
+          departmentLabel: studioName,
+          aspectRatio: importedRatio,
+          payload: {
+            id: `flow-return-${Date.now()}`,
+            title: importedTitle,
+            topic: importedTitle,
+            aspectRatio: importedRatio,
+            hook3Sec: mappedScenes[0]?.voiceoverThai || importedTitle,
+            concept: "ซิงค์กลับมาจาก Google Flow Tool",
+            fullScriptThai: mappedScenes.map((s: any) => s.voiceoverThai).join(" "),
+            scenes: mappedScenes,
+            caption: `🔥 ${importedTitle}\n\n${mappedScenes.map((s: any) => s.voiceoverThai).join(" ")}`,
+            hashtags: ["#NovaStudio", "#GoogleFlow", "#AIContent"],
+            sourceDept: studioId,
+            updatedAt: new Date().toISOString()
+          }
+        });
+
+        if (onSelectSavedProject) {
+          onSelectSavedProject(newVaultItem);
+        }
+        showToast(`🔄 ซิงค์โปรเจกต์ "${importedTitle}" (${mappedScenes.length} ฉาก) กลับเข้าเว็บสำเร็จ!`, "success");
+      } catch {
+        showToast("รูปแบบไฟล์ JSON ไม่ถูกต้อง", "error");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
 
   const handleUploadMultipleFootage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -188,10 +348,9 @@ export function StudioClipMonitorAndSocialBar({
     showToast(`เพิ่มไฟล์ฟุตเทจ ${files.length} ไฟล์เข้าห้องตัดต่อแล้ว!`, "success");
   };
 
-  // Render full MP4 clip directly inside the web page without leaving for Google Flow
   const handleRenderVideoInWeb = async () => {
     if (currentScenes.length === 0 && uploadedFootageFiles.length === 0) {
-      showToast("กรุณาสร้างสคริปต์ฉากด้านบน หรืออัปโหลดไฟล์ฟุตเทจก่อนกดตัดคลิปในเว็บครับ", "info");
+      showToast("กรุณาสร้างสคริปต์ฉากด้านล่าง หรืออัปโหลดไฟล์ฟุตเทจก่อนกดตัดคลิปในเว็บครับ", "info");
       return;
     }
 
@@ -211,9 +370,8 @@ export function StudioClipMonitorAndSocialBar({
       const data = await res.json();
       if (res.ok && data.videoUrl) {
         setMonitorVideoUrl(data.videoUrl);
-        setPipelineStageIndex(4); // พร้อมลง
+        setPipelineStageIndex(4);
 
-        // Also save to vault if not already saved
         if (currentTitle || currentScenes.length > 0) {
           const payload: HubHandoffPayload = {
             id: `${studioId}-${Date.now()}`,
@@ -309,7 +467,7 @@ export function StudioClipMonitorAndSocialBar({
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setPipelineStageIndex(5); // ลงแล้ว
+        setPipelineStageIndex(5);
         setPostedCount(data.totalPosted || postedCount + 1);
         showToast(data.message || "ส่งโพสต์ขึ้นโซเชียลอัตโนมัติเรียบร้อยแล้ว!", "success");
       } else {
@@ -322,11 +480,13 @@ export function StudioClipMonitorAndSocialBar({
     }
   };
 
+  const showFlowBridgeTab = studioId !== "subtitles" && studioId !== "downloader";
+
   return (
     <section className="rounded-2xl bg-slate-900 text-white border border-slate-800 p-4 sm:p-5 shadow-md space-y-4">
-      {/* Top Status Header: Clip Counter + 6-Stage Lative Pipeline + 3 Function Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800 pb-4">
-        <div className="space-y-1.5">
+      {/* Top Status Header */}
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5 border-b border-slate-800 pb-4">
+        <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold">
               <Film className="w-3.5 h-3.5" />
@@ -336,13 +496,25 @@ export function StudioClipMonitorAndSocialBar({
               <Share2 className="w-3.5 h-3.5" />
               โพสต์โซเชียลแล้ว {postedCount} คลิป
             </span>
+            {showFlowBridgeTab && (
+              <button
+                type="button"
+                onClick={() => handleCopyFlowJsonAndLaunch(matchedFlowTool.url, matchedFlowTool.name)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition-all cursor-pointer shadow-xs"
+                title="คัดลอกชุดข้อมูลมาตรฐานที่ช่องตรงกับ Flow Tool 100% แล้วเปิดลิงก์ Flow Tool ของคุณทันที"
+              >
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>📋 ก๊อปส่งเข้า {matchedFlowTool.name} ทันที</span>
+                <ExternalLink className="w-3 h-3" />
+              </button>
+            )}
           </div>
           <h2 className="text-sm sm:text-base font-extrabold text-white">
-            ศูนย์ควบคุมประจำสตูดิโอ: ประวัติคลิปที่สร้าง · จอมอนิเตอร์ตัดคลิปในเว็บ · โพสต์โซเชียลอัตโนมัติ (MCP)
+            ศูนย์ควบคุมประจำสตูดิโอ: ประวัติคลิป · เชื่อมต่อ Google Flow Tool · จอมอนิเตอร์ตัดคลิปในเว็บ · โพสต์โซเชียล MCP
           </h2>
         </div>
 
-        {/* 3 Mode Switcher Tabs */}
+        {/* 4 Mode Switcher Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
           <button
             type="button"
@@ -354,8 +526,24 @@ export function StudioClipMonitorAndSocialBar({
             }`}
           >
             <FolderOpen className="w-3.5 h-3.5" />
-            <span>1. คลิปที่สร้างแล้ว ({studioClips.length})</span>
+            <span>1. คลิปที่สร้าง ({studioClips.length})</span>
           </button>
+
+          {showFlowBridgeTab && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("flow")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === "flow"
+                  ? "bg-amber-400 text-slate-950 shadow-xs"
+                  : "text-amber-300 hover:text-white"
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>2. ส่งเข้า Flow Tool (ช่องตรง 100%)</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setActiveTab("monitor")}
@@ -366,8 +554,9 @@ export function StudioClipMonitorAndSocialBar({
             }`}
           >
             <Play className="w-3.5 h-3.5" />
-            <span>2. จอมอนิเตอร์ & ตัดคลิปในเว็บ</span>
+            <span>{showFlowBridgeTab ? "3." : "2."} จอมอนิเตอร์ & ตัดคลิปในเว็บ</span>
           </button>
+
           <button
             type="button"
             onClick={() => setActiveTab("social")}
@@ -378,7 +567,7 @@ export function StudioClipMonitorAndSocialBar({
             }`}
           >
             <Send className="w-3.5 h-3.5" />
-            <span>3. โพสต์โซเชียลอัตโนมัติ (MCP)</span>
+            <span>{showFlowBridgeTab ? "4." : "3."} โพสต์โซเชียล (MCP)</span>
           </button>
         </div>
       </div>
@@ -389,8 +578,8 @@ export function StudioClipMonitorAndSocialBar({
           <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[10px]">
             สถานะคลิปปัจจุบัน
           </span>
-          <span className="truncate max-w-[240px] font-extrabold text-white">
-            {currentTitle || "กำลังเตรียมโปรเจกต์ใหม่"}
+          <span className="truncate max-w-[260px] font-extrabold text-white">
+            {currentTitle || "กำลังเตรียมโปรเจกต์ใหม่"} ({currentScenes.length} ช็อต)
           </span>
         </div>
 
@@ -403,7 +592,7 @@ export function StudioClipMonitorAndSocialBar({
                 key={step.id}
                 type="button"
                 onClick={() => setPipelineStageIndex(idx)}
-                className="flex items-center gap-1.5 shrink-0 cursor-pointer group"
+                className="flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold transition-all ${
@@ -439,26 +628,38 @@ export function StudioClipMonitorAndSocialBar({
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <p className="text-xs text-slate-300">
-              รายการคลิปและสตอรี่บอร์ดทั้งหมดที่คุณสร้างใน <strong className="text-cyan-300">{studioName}</strong> (บอกจำนวนฉากและสรุปเนื้อหาครบทุกคลิป):
+              รายการคลิปและสตอรี่บอร์ดทั้งหมดที่คุณสร้างใน <strong className="text-cyan-300">{studioName}</strong>:
             </p>
-            <button
-              type="button"
-              onClick={handleRenderVideoInWeb}
-              disabled={isRenderingInWeb}
-              className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 self-start cursor-pointer"
-            >
-              {isRenderingInWeb ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>กำลังตัดคลิปในเว็บ...</span>
-                </>
-              ) : (
-                <>
-                  <Video className="w-3.5 h-3.5" />
-                  <span>🎬 ตัดคลิปปัจจุบันในหน้าเว็บทันที (ไม่ต้องผ่าน Flow)</span>
-                </>
+            <div className="flex flex-wrap items-center gap-2">
+              {showFlowBridgeTab && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("flow")}
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>ส่งเข้า Google Flow Tool ของคุณ</span>
+                </button>
               )}
-            </button>
+              <button
+                type="button"
+                onClick={handleRenderVideoInWeb}
+                disabled={isRenderingInWeb}
+                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {isRenderingInWeb ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>กำลังตัดคลิปในเว็บ...</span>
+                  </>
+                ) : (
+                  <>
+                    <Video className="w-3.5 h-3.5" />
+                    <span>🎬 ตัดคลิปในหน้าเว็บทันที (ไม่ต้องผ่าน Flow)</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {studioClips.length === 0 ? (
@@ -467,7 +668,7 @@ export function StudioClipMonitorAndSocialBar({
                 ยังไม่มีประวัติคลิปที่บันทึกในสตูดิโอนี้
               </div>
               <p className="text-[11px] text-slate-400">
-                เมื่อคุณกดสร้างสคริปต์หรือตัดคลิปด้านล่าง ระบบจะบันทึกจำนวนคลิปและสรุปเนื้อหาไว้ที่นี่โดยอัตโนมัติครับ
+                เมื่อคุณกดสร้างสคริปต์ด้านล่าง ระบบจะบันทึกจำนวนคลิปและสรุปเนื้อหาไว้ที่นี่โดยอัตโนมัติครับ
               </p>
             </div>
           ) : (
@@ -517,7 +718,7 @@ export function StudioClipMonitorAndSocialBar({
                         }}
                         className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 text-[11px] font-extrabold cursor-pointer"
                       >
-                        เปิดในจอมอนิเตอร์
+                        จอมอนิเตอร์
                       </button>
                       <button
                         type="button"
@@ -539,11 +740,236 @@ export function StudioClipMonitorAndSocialBar({
       )}
 
       {/* =====================================================================
-          TAB 2: จอมอนิเตอร์ตัดต่อคลิปในหน้าเว็บ (In-Web Video Monitor & Footage Dropzone)
+          TAB 2: สะพานเชื่อม 3 Google Flow Tools ของคุณ (ช่องตรงกัน 100% ไม่งง)
+      ===================================================================== */}
+      {activeTab === "flow" && showFlowBridgeTab && (
+        <div className="space-y-4 bg-slate-950 rounded-xl border border-amber-500/30 p-4 sm:p-5">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-800 pb-3.5">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">
+                <Zap className="w-3.5 h-3.5" />
+                <span>UNIVERSAL FLOW BRIDGE · ช่องข้อมูลตรงกับ Flow Tool 100%</span>
+              </div>
+              <h3 className="text-sm sm:text-base font-extrabold text-white">
+                ส่งสคริปต์ ({currentScenes.length} ช็อต) เข้าลิงก์ Google Flow Tool ของคุณโดยตรง (ตัดภาษาไทยออกจาก Prompt ภาพให้อัตโนมัติกันภาพเพี้ยน)
+              </h3>
+              <p className="text-xs text-slate-400">
+                รองรับทั้งการกดปุ่ม <strong>&ldquo;📋 วางจาก OS&rdquo;</strong>, ปุ่ม <strong>&ldquo;📂 โหลด .JSON&rdquo;</strong> และการวางในช่องข้อความ <strong>`[SHOT 1]`</strong> ในหน้า Flow Tool ของคุณ
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowUpgradePromptBox(!showUpgradePromptBox)}
+              className="min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 self-start cursor-pointer"
+            >
+              <Wrench className="w-3.5 h-3.5" />
+              <span>{showUpgradePromptBox ? "ซ่อนคำสั่งอัปเกรด Flow Tool" : "🛠️ ก๊อปคำสั่งอัปเกรด Flow Tool ตัวนี้ (Pro)"}</span>
+            </button>
+          </div>
+
+          {/* Step-by-Step 2-Way Sync Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+            {/* Box 1: 1-Click Copy JSON & Open Matched Verified Flow Tool */}
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950">
+                  วิธีที่เร็วที่สุด (1-Click Sync)
+                </span>
+                <h4 className="text-xs sm:text-sm font-extrabold text-white">
+                  ขาไป: ก๊อปปี้ชุดข้อมูลมาตรฐาน + เปิดลิงก์ Flow Tool ประจำสตูดิโอนี้
+                </h4>
+                <p className="text-[11px] text-slate-300 leading-relaxed">
+                  กดปุ่มด้านล่าง แล้วพอหน้า Google Flow เปิดขึ้นมา ให้กดปุ่ม <strong>&ldquo;📋 วางจาก OS&rdquo;</strong> ในซ้ายมือของ Flow Tool ได้เลย ทุกฉากและมุมกล้องจะเด้งเข้าช่องตรงเป๊ะ!
+                </p>
+              </div>
+
+              {studioId === "brain" ? (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyFlowJsonAndLaunch(
+                        VERIFIED_FLOW_TOOLS.commercial.url,
+                        "AdMaster & ShopClip Flow Tool"
+                      )
+                    }
+                    className="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black inline-flex items-center justify-between cursor-pointer"
+                  >
+                    <span>📺 ก๊อป + เปิด AdMaster / ShopClip Flow</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyFlowJsonAndLaunch(
+                        VERIFIED_FLOW_TOOLS["short-film"].url,
+                        "CineSeries Film Flow Tool"
+                      )
+                    }
+                    className="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center justify-between cursor-pointer"
+                  >
+                    <span>🎬 ก๊อป + เปิด CineSeries Film Flow</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyFlowJsonAndLaunch(
+                        VERIFIED_FLOW_TOOLS["mv-studio"].url,
+                        "BeatVerse MV Flow Tool"
+                      )
+                    }
+                    className="w-full py-2 px-3 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-black inline-flex items-center justify-between cursor-pointer"
+                  >
+                    <span>🎵 ก๊อป + เปิด BeatVerse MV Flow</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleCopyFlowJsonAndLaunch(matchedFlowTool.url, matchedFlowTool.name)}
+                  className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                >
+                  {copiedFlowKey === "json" ? <Check className="w-4 h-4" /> : <Zap className="w-4 h-4 fill-current" />}
+                  <span>🚀 ก๊อปข้อมูล + {matchedFlowTool.shortLabel}</span>
+                </button>
+              )}
+            </div>
+
+            {/* Box 2: File .JSON & Text [SHOT 1] Fallback (100% Immune to Browser Clipboard Block) */}
+            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
+                  กรณีเบราว์เซอร์บล็อกการวางอัตโนมัติ
+                </span>
+                <h4 className="text-xs sm:text-sm font-extrabold text-white">
+                  โหลดไฟล์ `.JSON` หรือก๊อปข้อความ `[SHOT 1]`
+                </h4>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  หากเบราว์เซอร์ถามสิทธิ์ Clipboard ในกรอบ Google Flow ให้กดดาวน์โหลดไฟล์ `.JSON` ด้านล่าง แล้วกดปุ่ม <strong>&ldquo;📂 โหลด .JSON&rdquo;</strong> ใน Flow Tool แทน (เข้าครบ 100% ไม่มีเพี้ยน)
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadFlowJsonFile}
+                  className="min-h-[38px] px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <FileJson className="w-3.5 h-3.5" />
+                  <span>💾 โหลดไฟล์ .JSON</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyDirectiveText}
+                  className="min-h-[38px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {copiedFlowKey === "directive" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>📝 ก๊อป [SHOT 1]</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Box 3: Return Bridge (Flow Tool -> Nova Studio OS) */}
+            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                  ขากลับ (Flow Tool ➔ Nova Studio)
+                </span>
+                <h4 className="text-xs sm:text-sm font-extrabold text-white">
+                  เจนคลิปใน Flow เสร็จแล้ว ส่งกลับมาตัดซับ & โพสต์อัตโนมัติ
+                </h4>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  นำไฟล์ `.MP4` ที่รวมจาก Flow Tool เข้าจอมอนิเตอร์เพื่อเช็คงาน/ใส่ซับเด้ง หรืออัปโหลดไฟล์สำรอง `.JSON` จาก Flow Tool เพื่อซิงค์ฉากกลับเข้าคลัง
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("monitor");
+                    setTimeout(() => footageInputRef.current?.click(), 120);
+                  }}
+                  className="min-h-[38px] px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>📥 ส่งคลิป MP4 เข้าเว็บ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => flowJsonImportRef.current?.click()}
+                  className="min-h-[38px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
+                  <span>🔄 ซิงค์ .JSON กลับ</span>
+                </button>
+                <input
+                  ref={flowJsonImportRef}
+                  type="file"
+                  accept=".json"
+                  onChange={handleImportJsonFromFlowTool}
+                  className="hidden"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Expandable Pro Upgrade Prompt Drawer for the User's Exact Flow Tool */}
+          {showUpgradePromptBox && (
+            <div className="p-4 rounded-xl bg-[#0B0F17] border border-amber-400/50 space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-extrabold text-amber-300">
+                    🛠️ คำสั่งอัปเกรด {matchedUpgradeSpec.title} (สำหรับวางในช่องแชทแก้ไขของ Google Flow)
+                  </span>
+                  <p className="text-[11px] text-slate-400">
+                    ก๊อปปี้ข้อความชุดนี้ไปวางในช่องแชทแก้ไข Tool ของลิงก์ <span className="font-mono text-cyan-300">{matchedUpgradeSpec.url}</span> เพื่อแก้บั๊กไฟล์ MP4 เปิดไม่ได้ + เปลี่ยนชื่อใหม่ + เชื่อม NOVA STUDIO OS สมบูรณ์ 100%
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(matchedUpgradeSpec.prompt);
+                      setCopiedFlowKey("upgrade-prompt");
+                      setTimeout(() => setCopiedFlowKey(null), 2500);
+                      showToast(`คัดลอกคำสั่งอัปเกรด ${matchedUpgradeSpec.title} แล้ว!`, "success");
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedFlowKey === "upgrade-prompt" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>ก๊อปคำสั่งอัปเกรดนี้</span>
+                  </button>
+                  <a
+                    href={matchedUpgradeSpec.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <span>เปิดหน้าแก้ Tool</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+              <textarea
+                readOnly
+                rows={6}
+                value={matchedUpgradeSpec.prompt}
+                className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-amber-100 leading-relaxed"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          TAB 3: จอมอนิเตอร์ตัดต่อคลิปในหน้าเว็บ (In-Web Video Monitor & Footage Dropzone)
       ===================================================================== */}
       {activeTab === "monitor" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Left: Video Monitor + Timestamped Revision Input (Screenshot 5 style) */}
           <div className="lg:col-span-7 bg-slate-950 rounded-xl border border-slate-800 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
@@ -579,12 +1005,11 @@ export function StudioClipMonitorAndSocialBar({
                   ยังไม่มีคลิปวิดีโอในจอมอนิเตอร์
                 </div>
                 <p className="text-[11px] text-slate-400 max-w-md">
-                  กดปุ่ม <strong>&ldquo;🎬 เรนเดอร์คลิปในหน้าเว็บเลย&rdquo;</strong> ด้านขวามือเพื่อสร้างคลิป MP4 จากสคริปต์โดยไม่ต้องเปิด Google Flow หรืออัปโหลดไฟล์ฟุตเทจเข้ามาตัดรวมได้ทันที
+                  กดปุ่ม <strong>&ldquo;🎬 เรนเดอร์คลิปในหน้าเว็บเลย&rdquo;</strong> ด้านขวามือเพื่อสร้างคลิป MP4 จากสคริปต์ทันที หรืออัปโหลดคลิปที่เจนจาก Google Flow Tool เข้ามาตรวจงานได้เลย
                 </p>
               </div>
             )}
 
-            {/* Lative-style Timestamped Revision Input: "ตรง 0:26 อยากให้แก้อะไร..." */}
             <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
               <div className="text-[11px] text-slate-300">
                 กดเล่นคลิป เจอตรงไหนอยากแก้ พิมพ์ช่องนี้ได้เลย (ระบบล็อกวินาทีให้อัตโนมัติ):
@@ -605,7 +1030,6 @@ export function StudioClipMonitorAndSocialBar({
                   type="button"
                   onClick={handleAddTimestampComment}
                   className="w-9 h-9 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold inline-flex items-center justify-center shrink-0 cursor-pointer"
-                  title="เพิ่มจุดแก้ไขตามวินาที"
                 >
                   +
                 </button>
@@ -646,20 +1070,18 @@ export function StudioClipMonitorAndSocialBar({
             </div>
           </div>
 
-          {/* Right: 2 Ways to Produce & Cut Video + Multi-Footage Upload (Screenshot 3 style) */}
           <div className="lg:col-span-5 bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col justify-between gap-4">
             <div className="space-y-3">
               <div className="text-xs font-extrabold text-white">
-                💡 ทำเสร็จแล้วต้องทำยังไงต่อ? (เลือกได้ 2 วิธีตามความถนัด)
+                💡 เลือกวิธีผลิตคลิปวิดีโอได้ตามต้องการ:
               </div>
 
-              {/* Method 1: Cut & Render Directly In-Web (Zero Google Flow needed) */}
               <div className="p-3.5 rounded-xl bg-cyan-950/40 border border-cyan-500/40 space-y-2">
                 <div className="text-xs font-extrabold text-cyan-300">
-                  วิธีที่ 1: เจนภาพ AI + พากย์เสียง + ตัดรวมเป็นคลิป MP4 ในหน้าเว็บเลย (ไม่ต้องง้อ Flow)
+                  วิธีที่ 1: เจนภาพ AI + พากย์เสียง + ตัดรวมเป็น MP4 ในหน้าเว็บเลย
                 </div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  ระบบจะใช้ภาพ AI 8K ในแต่ละช็อต มาใส่การเคลื่อนไหวกล้อง <strong>Ken Burns 60fps (ซูม/แพนสมูท)</strong> ผสมเสียงพากย์ไทย แล้วเรนเดอร์ด้วย FFmpeg ออกมาเป็นคลิป MP4 ให้ดูในจอมอนิเตอร์ด้านซ้ายทันที!
+                  ใช้ภาพ AI 8K รายช็อต มาใส่กล้อง <strong>Ken Burns 60fps</strong> ผสมเสียงพากย์ไทย เรนเดอร์ด้วย FFmpeg ออกมาดูในจอมอนิเตอร์ด้านซ้ายทันที
                 </p>
                 <button
                   type="button"
@@ -681,21 +1103,22 @@ export function StudioClipMonitorAndSocialBar({
                 </button>
               </div>
 
-              {/* Method 2: Upload Footage from Phone or Google Flow ("ถ่ายเสร็จแล้ว! ส่งฟุต") */}
               <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="text-xs font-extrabold text-white">
-                    วิธีที่ 2: ถ่ายเสร็จแล้ว / เจนจาก Flow แล้ว ➔ ส่งฟุตเทจมาตัดรวมในเว็บ
+                    วิธีที่ 2: เจนจาก Flow Tool เสร็จแล้ว ➔ ส่งฟุตเทจมาตัดรวมในเว็บ
                   </div>
-                  <a
-                    href="https://flow.google.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-bold text-cyan-400 hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>เปิด Flow</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {showFlowBridgeTab && (
+                    <a
+                      href={matchedFlowTool.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-bold text-amber-300 hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>เปิด Flow Tool</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
                 </div>
 
                 <button
@@ -704,7 +1127,7 @@ export function StudioClipMonitorAndSocialBar({
                   className="w-full py-2.5 px-3 rounded-xl border border-dashed border-cyan-500/60 bg-slate-950 hover:bg-slate-900 text-cyan-300 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>+ เพิ่ม/เปลี่ยนไฟล์ฟุตเทจ (เลือกได้หลายไฟล์ .MP4 / .MOV)</span>
+                  <span>+ เพิ่มไฟล์ฟุตเทจจากเครื่อง / Flow (.MP4 / .MOV เลือกได้หลายไฟล์)</span>
                 </button>
                 <input
                   ref={footageInputRef}
@@ -761,7 +1184,7 @@ export function StudioClipMonitorAndSocialBar({
       )}
 
       {/* =====================================================================
-          TAB 3: โพสต์โซเชียลอัตโนมัติ (Social Auto-Post & MCP Webhook)
+          TAB 4: โพสต์โซเชียลอัตโนมัติ (Social Auto-Post & MCP Webhook)
       ===================================================================== */}
       {activeTab === "social" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-950 rounded-xl border border-slate-800 p-4">

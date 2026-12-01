@@ -117,7 +117,7 @@ interface CommercialProject {
   updatedAt: string;
 }
 
-const GOOGLE_FLOW_TOOL_URL = "https://labs.google/fx/tools/flow/shared/tool/cfc7240d-3118-41b6-a08d-4bac91a1b1c5";
+const GOOGLE_FLOW_TOOL_URL = "https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966";
 
 const GOOGLE_FLOW_FIX_PROMPT = `CRITICAL ARCHITECTURE UPGRADE: PK COMMERCIAL VIDEO STUDIO v16.0 EMERALD CINEMA & VEO STUDIO (SAFE BATCH GENERATOR, TRIPLE ANCHORS & ZERO-CRASH ARCHITECTURE)
 

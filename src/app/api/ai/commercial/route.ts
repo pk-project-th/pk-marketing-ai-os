@@ -3207,7 +3207,7 @@ export async function POST(req: Request) {
       phase2Motions,
       referenceAssetRecommendations,
       scenes: generatedScenes,
-      googleFlowUrl: "https://labs.google/fx/tools/flow/shared/tool/cfc7240d-3118-41b6-a08d-4bac91a1b1c5"
+      googleFlowUrl: "https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

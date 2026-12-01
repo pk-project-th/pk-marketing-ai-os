@@ -170,10 +170,13 @@ const SHORT_FILM_EXAMPLES = [
 ];
 
 const PKFLOW_PRO_FILM_URL =
-  "https://flow.google.com/project/06056731-4488-47e7-b13d-72c2792c4def/tool/1612491d-a170-4e9d-884d-93194cad1c4f?fromViewSource=tools";
+  "https://flow.google.com/shared/tool/3cbb96ad-8d63-405b-96c4-3d40040f8a8a";
 
 const PK_COMMERCIAL_STUDIO_URL =
-  "https://flow.google.com/project/41fad0b2-d63b-402d-9398-9160fb591592/tool/0706859a-d6a4-4391-a879-77f386fb5699?fromViewSource=tools/browser";
+  "https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966";
+
+const BEATVERSE_MV_STUDIO_URL =
+  "https://flow.google.com/shared/tool/d6ef1022-b025-462c-98ef-9ee102fa4fb7";
 
 const VOICE_OPTIONS = [
   { id: "ErXwobaYiN019PkySvjV", label: "🎙️ Antoni — ผู้บรรยายพรีเมียม" },

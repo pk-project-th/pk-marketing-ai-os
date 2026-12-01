@@ -1225,12 +1225,12 @@ export default function AffiliateStudioPage() {
                 </h2>
               </div>
               <a
-                href="https://flow.google.com"
+                href="https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start"
               >
-                <span>เปิด Google Flow เพื่อวาง Prompt</span>
+                <span>🚀 เปิด ShopClip & AdMaster Flow Tool</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>

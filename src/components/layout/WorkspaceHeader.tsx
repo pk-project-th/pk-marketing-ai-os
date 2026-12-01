@@ -61,6 +61,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
 
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
+  const [flowMenuOpen, setFlowMenuOpen] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
 
   useEffect(() => {
@@ -134,15 +135,55 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            <a
-              href="https://flow.google.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden md:inline-flex h-9 items-center gap-1.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 text-white text-xs font-bold"
-            >
-              <span>Google Flow</span>
-              <ExternalLink className="w-3 h-3 opacity-70" />
-            </a>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setFlowMenuOpen((prev) => !prev)}
+                className="hidden md:inline-flex h-9 items-center gap-1.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shadow-2xs"
+              >
+                <span>⚡ 3 Flow Tools ของคุณ ▾</span>
+              </button>
+              {flowMenuOpen && (
+                <div
+                  onMouseLeave={() => setFlowMenuOpen(false)}
+                  className="absolute right-0 mt-2 w-72 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl p-2 z-50 space-y-1"
+                >
+                  <div className="px-2.5 py-1 text-[10px] font-mono font-bold text-amber-300 uppercase">
+                    เปิดเครื่องมือ Google Flow ของคุณโดยตรง
+                  </div>
+                  <a
+                    href="https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setFlowMenuOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-600/25 text-xs font-bold text-emerald-300"
+                  >
+                    <span>📺 AdMaster & ShopClip (โฆษณา/ขายของ)</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                  <a
+                    href="https://flow.google.com/shared/tool/3cbb96ad-8d63-405b-96c4-3d40040f8a8a"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setFlowMenuOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-amber-500/25 text-xs font-bold text-amber-300"
+                  >
+                    <span>🎬 CineSeries Studio (หนังสั้นหลาย EP)</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                  <a
+                    href="https://flow.google.com/shared/tool/d6ef1022-b025-462c-98ef-9ee102fa4fb7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setFlowMenuOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-purple-500/25 text-xs font-bold text-purple-300"
+                  >
+                    <span>🎵 BeatVerse Studio (ทำ MV เพลง)</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
