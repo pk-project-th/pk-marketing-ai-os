@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Universal Bidirectional Bridge between NOVA STUDIO OS v5.5 and Google Flow Tools
+ * Universal Bidirectional Bridge between PK Studio v6.0 and Google Flow Tools
  *
  * Verified Google Flow Shared Tool URLs:
  * 1. BeatVerse Studio (MV Creator Pro: Smart Production) — Chat ea01f6c5
@@ -124,7 +124,7 @@ export function buildUniversalFlowToolJson(params: {
   style?: string;
   scenes: UniversalBridgeSceneInput[];
 }): string {
-  const cleanTitle = (params.title || params.topic || "Nova Studio Project").trim();
+  const cleanTitle = (params.title || params.topic || "PK Studio Project").trim();
   const normalizedRatio: "9:16" | "16:9" = params.aspectRatio === "16:9" ? "16:9" : "9:16";
   const epCount = Math.max(1, Number(params.episodesCount) || 1);
   const isFilm = params.studioId === "short-film";
@@ -192,10 +192,11 @@ export function buildUniversalFlowToolJson(params: {
   });
 
   const payload = {
-    version: "5.5-NOVA-UNIVERSAL",
+    version: "6.0-PK-STUDIO-UNIVERSAL",
     exportedAt: new Date().toISOString(),
-    // Keep exact legacy key `PK-Marketing-AI-OS` alongside `NOVA-STUDIO-OS` so live Flow Tools accept it immediately!
+    // Keep exact legacy keys alongside PK-STUDIO so all live Flow Tools accept it immediately!
     source: "PK-Marketing-AI-OS",
+    pkSource: "PK-STUDIO",
     novaSource: "NOVA-STUDIO-OS",
     projectType: isFilm ? "SHORT_FILM" : isMV ? "MV_STUDIO" : "COMMERCIAL_SOCIAL",
     isCustomOSProject: true,
@@ -235,7 +236,7 @@ export function buildUniversalMasterDirectiveText(params: {
 }): string {
   const ratio = params.aspectRatio || "9:16";
   const header = [
-    `=== NOVA STUDIO OS v5.5 · MASTER PRODUCTION DIRECTIVE ===`,
+    `=== PK STUDIO v6.0 · MASTER PRODUCTION DIRECTIVE ===`,
     `Campaign / Title: ${params.title}`,
     `Aspect Ratio: ${ratio} | Total Shots: ${params.scenes.length}`,
     `--- SHOT-BY-SHOT BLUEPRINT & LOCKED THAI VOICEOVERS ---`

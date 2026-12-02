@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
+import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
 
 interface WorkspaceSidebarProps {
   mobileOpen?: boolean;
@@ -54,22 +55,22 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     {
       id: "overview",
       badge: "HUB",
-      label: "Nova Overview (หน้ารวม)",
+      label: "PK Overview (หน้ารวม)",
       sublabel: "ภาพรวมช่อง · สถิติคลิป · ติดตามงาน",
       href: "/",
       icon: LayoutDashboard,
-      activeBg: "bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20",
-      iconColor: "text-cyan-400"
+      activeBg: "bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/20",
+      iconColor: "text-amber-400"
     },
     {
       id: "brain",
       badge: "AI",
-      label: "Nova Brain (คิดคอนเทนต์)",
+      label: "PK Brain (คิดคอนเทนต์)",
       sublabel: "คิดไอเดีย · เขียนบท · ส่งเข้าสตูดิโอ",
       href: "/brain",
       icon: Sparkles,
-      activeBg: "bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/20",
-      iconColor: "text-emerald-400"
+      activeBg: "bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20",
+      iconColor: "text-cyan-400"
     }
   ];
 
@@ -180,7 +181,8 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   const renderMenuItem = (item: any) => {
     const Icon = item.icon;
     const isActive = pathname === item.href;
-    const isDarkTextActive = isActive && (item.id === "short-film" || item.id === "overview");
+    const isDarkTextActive =
+      isActive && (item.id === "short-film" || item.id === "overview" || item.id === "brain");
     return (
       <Link
         key={item.id}
@@ -189,13 +191,17 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all ${
           isActive
             ? item.activeBg
-            : "border-transparent bg-slate-900/60 hover:bg-slate-800/80 text-slate-200 hover:text-white"
+            : "border-slate-800/70 bg-[#111622] hover:bg-[#192132] text-white"
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-              isActive ? "bg-black/20 text-white" : "bg-slate-800 " + item.iconColor
+              isActive
+                ? isDarkTextActive
+                  ? "bg-slate-950/15 text-slate-950"
+                  : "bg-black/25 text-white"
+                : "bg-slate-900 border border-slate-800 " + item.iconColor
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -212,9 +218,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               className={`text-[10px] leading-tight mt-0.5 truncate ${
                 isActive
                   ? isDarkTextActive
-                    ? "text-slate-800 font-semibold"
-                    : "text-white/85"
-                  : "text-slate-400"
+                    ? "text-slate-900 font-semibold"
+                    : "text-white/90"
+                  : "text-slate-300"
               }`}
             >
               {item.sublabel}
@@ -223,7 +229,11 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         </div>
         <span
           className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ml-1.5 ${
-            isActive ? "bg-black/25 text-white" : "bg-slate-800 text-slate-400"
+            isActive
+              ? isDarkTextActive
+                ? "bg-slate-950 text-amber-300"
+                : "bg-black/30 text-white"
+              : "bg-slate-900 text-slate-300 border border-slate-800"
           }`}
         >
           {item.badge}
@@ -236,30 +246,30 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#0F1219] text-white border-r border-slate-800/90 flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#070A10] text-white border-r border-slate-800 flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Clean Brand Header — NOVA STUDIO */}
-        <div className="p-4 border-b border-slate-800/90 flex items-center justify-between">
+        {/* Bespoke Luxury Brand Header — PK STUDIO */}
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-[#0B0F18]">
           <Link href="/" onClick={onCloseMobile} className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 text-slate-950 font-black text-base flex items-center justify-center shadow-md">
-              NV
-            </div>
+            <PKStudioLogo size={42} className="drop-shadow-md" />
             <div>
-              <div className="font-extrabold text-sm text-white tracking-tight flex items-center gap-1.5">
-                <span>NOVA STUDIO OS</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                  v5.0
+              <div className="font-black text-base text-white tracking-tight flex items-center gap-1.5">
+                <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-cyan-300 bg-clip-text text-transparent">
+                  PK STUDIO
+                </span>
+                <span className="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                  PRO
                 </span>
               </div>
-              <div className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5 mt-0.5">
+              <div className="text-[11px] text-slate-200 font-semibold flex items-center gap-1.5 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span>ฝังไฟล์อัตโนมัติ · ตัดคลิปในเว็บ</span>
               </div>
@@ -362,7 +372,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               type="button"
               onClick={() => {
                 exportVaultJson();
-                showToast("บันทึกไฟล์โปรเจกต์ทั้งหมด (.novahub.json) ลงเครื่องแล้ว!", "success");
+                showToast("บันทึกไฟล์โปรเจกต์ทั้งหมด (.pkstudio.json) ลงเครื่องแล้ว!", "success");
               }}
               className="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
             >

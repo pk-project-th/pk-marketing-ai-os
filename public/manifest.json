@@ -1,11 +1,11 @@
 {
-  "name": "NOVA STUDIO OS — AI Content & Video Hub",
-  "short_name": "NOVA STUDIO",
-  "description": "แดชบอร์ดภาพรวมช่อง สมองกลคิดคอนเทนต์ สตูดิโอทำคลิปขายของปักตะกร้า หนังสั้น MV เพลง ตัดซับอัตโนมัติ และโพสต์โซเชียล MCP รองรับ iPhone 17 เต็มรูปแบบ",
+  "name": "PK Studio — All-in-One AI Content & Video Hub",
+  "short_name": "PK Studio",
+  "description": "PK Studio — แดชบอร์ดภาพรวมช่อง สมองกลคิดคอนเทนต์ สตูดิโอทำคลิปขายของปักตะกร้า หนังสั้น MV เพลง ตัดซับอัตโนมัติ และโพสต์โซเชียล MCP รองรับคอมพิวเตอร์และ iPhone 17",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F1014",
-  "theme_color": "#0F1014",
+  "background_color": "#080B11",
+  "theme_color": "#080B11",
   "orientation": "portrait-primary",
   "icons": [
     {

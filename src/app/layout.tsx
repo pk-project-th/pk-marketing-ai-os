@@ -17,22 +17,22 @@ export default function RootLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <html lang="th" className="light">
+    <html lang="th" className="dark">
       <head>
-        <title>NOVA STUDIO OS v5.0 · All-in-One AI Content, Video Editor & Social AutoPilot</title>
+        <title>PK Studio · All-in-One AI Content, Video Editor & Social AutoPilot</title>
         <meta
           name="description"
-          content="Nova Studio OS — แดชบอร์ดภาพรวมช่อง สมองกลคิดคอนเทนต์ สตูดิโอทำคลิปขายของปักตะกร้า หนังสั้น MV เพลง ตัดซับอัตโนมัติ และโพสต์โซเชียล MCP ครบจบในที่เดียว"
+          content="PK Studio — แดชบอร์ดภาพรวมช่อง สมองกลคิดคอนเทนต์ สตูดิโอทำคลิปขายของปักตะกร้า หนังสั้น MV เพลง ตัดซับอัตโนมัติ และโพสต์โซเชียล MCP ครบจบในที่เดียว"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="alternate icon" href="/favicon-32x32.png" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0F1014" />
+        <meta name="theme-color" content="#080B11" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="NOVA STUDIO" />
+        <meta name="apple-mobile-web-app-title" content="PK Studio" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -40,10 +40,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#F7F8FA] dark:bg-[#090A0F] text-[#0F172A] dark:text-zinc-100 min-h-[100dvh] antialiased flex selection:bg-emerald-500/20 selection:text-emerald-950 transition-colors">
+      <body className="bg-[#F4F6F9] dark:bg-[#080B11] text-[#0F172A] dark:text-[#F8FAFC] min-h-[100dvh] antialiased flex selection:bg-amber-400/30 selection:text-amber-100 transition-colors">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-emerald-600 focus:text-white focus:text-xs focus:font-bold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amber-400 focus:text-slate-950 focus:text-xs focus:font-extrabold"
         >
           ข้ามไปยังเนื้อหาหลัก
         </a>

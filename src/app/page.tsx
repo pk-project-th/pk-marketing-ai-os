@@ -23,6 +23,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { useHub, VaultProjectItem } from "@/context/HubContext";
+import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
 import {
   loadStudioState,
   listEmbeddedFiles
@@ -157,7 +158,7 @@ const BOTTOM_TOOLS_APPS: StudioCardConfig[] = [
   }
 ];
 
-export default function NovaOverviewDashboardPage() {
+export default function PKStudioOverviewDashboardPage() {
   const { vaultProjects } = useHub();
 
   const [activeAppBadges, setActiveAppBadges] = useState<Record<string, string>>({});
@@ -226,34 +227,37 @@ export default function NovaOverviewDashboardPage() {
       {/* =====================================================================
           HERO BANNER & SEPARATED AI BRAIN LAUNCHER + 4 LATIVE-STYLE STAT CARDS
       ===================================================================== */}
-      <section className="rounded-3xl bg-[#0F131D] text-white border border-slate-800 p-5 sm:p-7 shadow-md space-y-6">
+      <section className="rounded-3xl bg-[#0B0F18] text-white border border-slate-700/80 p-5 sm:p-7 shadow-xl space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-extrabold">
-                <span>NOVA STUDIO OS v5.0</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
-                <HardDrive className="w-3.5 h-3.5" />
-                <span>ฝังไฟล์อัตโนมัติ · ตัดคลิปในเว็บ · โพสต์โซเชียล MCP</span>
-              </span>
+          <div className="flex items-start sm:items-center gap-4">
+            <PKStudioLogo size={56} className="hidden sm:block" />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/40 text-xs font-extrabold tracking-wide">
+                  <span>PK STUDIO · PRO CREATOR HUB</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+                  <HardDrive className="w-3.5 h-3.5" />
+                  <span>ฝังไฟล์อัตโนมัติ · ตัดคลิปในเว็บ · โพสต์โซเชียล MCP</span>
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                PK Studio — แดชบอร์ดภาพรวมช่อง & ศูนย์รวมสตูดิโอผลิตสื่อครบวงจร
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-200 max-w-3xl">
+                โทนสีดำ Obsidian คอนทราสต์สูงอ่านสบายตา · ดูสถิติจำนวนคลิปทั้งหมด เนื้อหาของแต่ละคลิป สถานะการตัดต่อ และเลือกเข้าใช้งาน <strong>4 สตูดิโอสร้างคลิปหลัก</strong> หรือ <strong>หมวดเครื่องมือเสริม (Tools)</strong> ด้านล่าง
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              แดชบอร์ดภาพรวมช่อง & ศูนย์รวมสตูดิโอผลิตสื่อ (Nova Overview)
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl">
-              หน้ารวมสำหรับดูสถิติจำนวนคลิปทั้งหมดที่คุณสร้าง เนื้อหาของแต่ละคลิป สถานะการตัดต่อ และเลือกเข้าใช้งาน <strong>4 สตูดิโอสร้างคลิปหลัก</strong> หรือ <strong>หมวดเครื่องมือเสริม (Tools)</strong> ด้านล่าง
-            </p>
           </div>
 
           {/* Dedicated Button to Open the Separated AI Content Brain Page */}
           <div className="flex flex-wrap items-center gap-2.5 self-start shrink-0">
             <Link
               href="/brain"
-              className="min-h-[46px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 text-xs sm:text-sm font-black inline-flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              className="min-h-[46px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-cyan-300 hover:from-amber-300 hover:to-cyan-200 text-slate-950 text-xs sm:text-sm font-black inline-flex items-center gap-2 shadow-lg transition-all active:scale-95"
             >
               <Sparkles className="w-4 h-4" />
-              <span>🧠 เปิด Nova Brain (หน้าคิดคอนเทนต์ & เขียนสคริปต์)</span>
+              <span>🧠 เปิด PK Brain (หน้าคิดคอนเทนต์ & เขียนสคริปต์)</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -471,7 +475,7 @@ export default function NovaOverviewDashboardPage() {
             className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 self-start"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>+ คิดสคริปต์คลิปใหม่ด้วย Nova Brain</span>
+            <span>+ คิดสคริปต์คลิปใหม่ด้วย PK Brain</span>
           </Link>
         </div>
 

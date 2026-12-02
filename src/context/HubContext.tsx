@@ -103,12 +103,12 @@ export interface CoreDepartmentMeta {
 export const CORE_DEPARTMENTS: CoreDepartmentMeta[] = [
   {
     id: "os",
-    name: "Nova Brain (สมองกลคิดคอนเทนต์ & สคริปต์กลาง)",
-    shortName: "Nova Brain",
+    name: "PK Brain (สมองกลคิดคอนเทนต์ & สคริปต์กลาง)",
+    shortName: "PK Brain",
     sublabel: "คิดไอเดีย · เขียนสคริปต์ · แยกฉาก · ส่งต่อทุกสตูดิโอ",
     chatOrigin: "c3b20788-9a57-46ac-80b6-fe2624d32ffc",
     href: "/brain",
-    badge: "NOVA BRAIN",
+    badge: "PK BRAIN",
     accentColor: "text-emerald-600",
     bgLight: "bg-emerald-50",
     borderLight: "border-emerald-200",
@@ -218,7 +218,7 @@ export const CORE_DEPARTMENTS: CoreDepartmentMeta[] = [
 const HANDOFF_STORAGE_KEY = "pk_hub_active_handoff_v3";
 const VAULT_STORAGE_KEY = "pk_hub_projects_vault_v3";
 const CUSTOM_DEPTS_KEY = "pk_hub_custom_depts_v3";
-const THEME_STORAGE_KEY = "pk_hub_theme_v3";
+const THEME_STORAGE_KEY = "pk_studio_theme_v6";
 const SYNC_CODE_KEY = "pk_hub_cloud_sync_code_v3";
 
 interface HubContextType {
@@ -259,7 +259,7 @@ const HubContext = createContext<HubContextType>({
   customDepartments: [],
   addCustomDepartment: () => ({} as CustomDepartmentItem),
   removeCustomDepartment: () => {},
-  darkMode: false,
+  darkMode: true,
   setDarkMode: () => {}
 });
 
@@ -268,7 +268,7 @@ export const HubProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeHandoff, setActiveHandoffState] = useState<HubHandoffPayload | null>(null);
   const [vaultProjects, setVaultProjects] = useState<HubProjectRecord[]>([]);
   const [customDepartments, setCustomDepartments] = useState<CustomDepartmentItem[]>([]);
-  const [darkMode, setDarkModeState] = useState<boolean>(false);
+  const [darkMode, setDarkModeState] = useState<boolean>(true);
   const [syncCode, setSyncCodeState] = useState<string>("PK-CREATOR-MAIN");
 
   // Load persisted state on mount
@@ -298,7 +298,10 @@ export const HubProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     try {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === "dark") {
+      if (savedTheme === "light") {
+        setDarkModeState(false);
+        document.documentElement.classList.remove("dark");
+      } else {
         setDarkModeState(true);
         document.documentElement.classList.add("dark");
       }

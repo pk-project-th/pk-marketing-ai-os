@@ -52,8 +52,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       studioId = "hub",
-      studioLabel = "Nova Studio",
-      title = "คลิปใหม่จาก Nova Studio",
+      studioLabel = "PK Studio",
+      title = "คลิปใหม่จาก PK Studio",
       caption = "",
       hashtags = [] as string[],
       platforms = ["tiktok", "facebook"] as string[],
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            source: "NOVA_STUDIO_OS_MCP",
+            source: "PK_STUDIO_MCP",
             studioId,
             studioLabel,
             title,

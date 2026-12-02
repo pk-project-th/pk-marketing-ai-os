@@ -29,6 +29,7 @@ import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { AICommandBar } from "@/components/ui/AICommandBar";
 import { copyToClipboardSafe } from "@/lib/flow-bridge";
+import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
 
 interface WorkspaceHeaderProps {
   onOpenMobile?: () => void;
@@ -91,22 +92,26 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0D0F14]/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 pt-[env(safe-area-inset-top)] transition-colors">
+      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#090C13]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 pt-[env(safe-area-inset-top)] transition-colors">
         <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-2">
-          {/* Left: Mobile Menu + Scrollable Quick Studio Switcher */}
+          {/* Left: Mobile Menu + PK Studio Mobile Logo + Scrollable Quick Studio Switcher */}
           <div className="flex items-center gap-2 min-w-0 flex-1">
             {onOpenMobile && (
               <button
                 type="button"
                 onClick={onOpenMobile}
-                className="lg:hidden w-10 h-10 flex items-center justify-center text-slate-700 dark:text-zinc-200 rounded-xl bg-slate-100 dark:bg-zinc-800 shrink-0 cursor-pointer"
+                className="lg:hidden w-10 h-10 flex items-center justify-center text-slate-900 dark:text-white rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer"
                 aria-label="เปิดเมนู"
               >
                 <Menu className="w-5 h-5" />
               </button>
             )}
 
-            {/* Quick Studio Switcher Bar (Always clear which app you are in!) */}
+            <Link href="/" className="lg:hidden flex items-center gap-1.5 shrink-0 pr-1">
+              <PKStudioLogo size={32} />
+            </Link>
+
+            {/* Quick Studio Switcher Bar */}
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
               {STUDIO_QUICK_TABS.map((tab) => {
                 const isActive = pathname === tab.href;
@@ -114,10 +119,10 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                   <Link
                     key={tab.id}
                     href={tab.href}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all shrink-0 ${
                       isActive
-                        ? "bg-slate-900 dark:bg-emerald-600 text-white shadow-2xs"
-                        : "text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-amber-400 text-slate-950 shadow-sm"
+                        : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     {tab.label}
@@ -415,7 +420,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
               {/* 3 Steps to Add to iPhone 17 Home Screen */}
               <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
                 <div className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
-                  2. วิธีติดตั้งเป็นไอคอนแอป &ldquo;NOVA STUDIO&rdquo; บนหน้าจอโฮม iPhone 17:
+                  2. วิธีติดตั้งเป็นไอคอนแอป &ldquo;PK Studio&rdquo; บนหน้าจอโฮม iPhone 17:
                 </div>
                 <ol className="text-xs text-slate-700 dark:text-zinc-300 space-y-1.5 list-decimal list-inside leading-relaxed">
                   <li>เปิดลิงก์ด้านบนใน <strong>Safari</strong> บน iPhone 17</li>

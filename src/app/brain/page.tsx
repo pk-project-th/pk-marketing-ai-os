@@ -193,7 +193,7 @@ function enforceSinglePoliteParticle(text: string, particle: "ครับ" | "�
   return cleaned;
 }
 
-export default function NovaBrainPage() {
+export default function PKBrainPage() {
   const router = useRouter();
   const { activeHandoff, setActiveHandoff, saveToVault } = useHub();
   const { showToast } = useToast();
@@ -281,7 +281,7 @@ export default function NovaBrainPage() {
   const singleMasterPrompt = useMemo(() => {
     if (!currentPayload || !currentPayload.scenes?.length) return "";
     return [
-      `=== NOVA BRAIN · SINGLE MASTER PROMPT ===`,
+      `=== PK STUDIO BRAIN · SINGLE MASTER PROMPT ===`,
       `TITLE: ${currentPayload.title} | MODE: ${selectedMode} | RATIO: ${currentPayload.aspectRatio}`,
       `POLITE PARTICLE LOCK: "${politeParticle}" ONLY | TOTAL SHOTS: ${currentPayload.scenes.length}`,
       `3-SEC HOOK: "${currentPayload.hook3Sec}"`,
@@ -375,12 +375,12 @@ export default function NovaBrainPage() {
 
       const fullScript = mappedScenes.map((s) => s.voiceoverThai).join(" ");
       const payload: HubHandoffPayload = {
-        id: `nova-${Date.now()}`,
+        id: `pk-${Date.now()}`,
         title: bp?.title || cleanBrief.slice(0, 65),
         topic: cleanBrief,
         aspectRatio,
         hook3Sec: mappedScenes[0]?.voiceoverThai || cleanBrief,
-        concept: bp?.concept || `สร้างโดย Nova Brain โหมด ${activeModeConfig.label}`,
+        concept: bp?.concept || `สร้างโดย PK Brain โหมด ${activeModeConfig.label}`,
         fullScriptThai: fullScript,
         scenes: mappedScenes,
         productInfo: {
@@ -390,7 +390,7 @@ export default function NovaBrainPage() {
           promoBadge: productPrice || `กดสั่งที่ตะกร้าซ้ายล่างได้เลย${politeParticle}!`
         },
         caption: `🔥 ${cleanBrief}\n\n${fullScript}`,
-        hashtags: ["#NovaStudio", "#สร้างคลิปAI", "#คลิปไวรัล"],
+        hashtags: ["#PKStudio", "#สร้างคลิปAI", "#คลิปไวรัล"],
         sourceDept: "brain",
         updatedAt: new Date().toISOString()
       };
@@ -568,7 +568,7 @@ export default function NovaBrainPage() {
 
   const handleExportMasterScriptFile = (ext: "txt" | "json") => {
     if (!currentPayload) return;
-    const safeName = (currentPayload.title || "Nova_Brain_Script").replace(/[^a-zA-Z0-9ก-๙_-]/g, "_");
+    const safeName = (currentPayload.title || "PK_Studio_Brain_Script").replace(/[^a-zA-Z0-9ก-๙_-]/g, "_");
     const content = ext === "json" ? JSON.stringify({ ...currentPayload, singleMasterPrompt }, null, 2) : singleMasterPrompt;
     const blob = new Blob([content], {
       type: ext === "json" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8"
@@ -589,7 +589,7 @@ export default function NovaBrainPage() {
       {/* Universal Clip History, In-Web Monitor & Social Auto-Post Bar */}
       <StudioClipMonitorAndSocialBar
         studioId="brain"
-        studioName="Nova Brain (สมองกลคิดคอนเทนต์)"
+        studioName="PK Brain (สมองกลคิดคอนเทนต์)"
         currentTitle={currentPayload?.title}
         currentTopic={currentPayload?.topic}
         currentAspectRatio={currentPayload?.aspectRatio || aspectRatio}
@@ -601,18 +601,18 @@ export default function NovaBrainPage() {
         }}
       />
 
-      {/* Main Nova Brain Script Generator */}
-      <section className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 dark:border-zinc-800 pb-4">
+      {/* Main PK Brain Script Generator */}
+      <section className="rounded-2xl bg-white dark:bg-[#111622] border border-slate-200/90 dark:border-slate-700/90 p-5 sm:p-6 shadow-md space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-800 dark:text-amber-300 border border-amber-400/40 text-xs font-extrabold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>NOVA BRAIN · สมองกลคิดคอนเทนต์ & เขียนสคริปต์กลาง</span>
+              <span>PK STUDIO · PK BRAIN สมองกลคิดคอนเทนต์ & เขียนสคริปต์กลาง</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
               คิดไอเดีย เขียนบทพากย์ไทย แยกช็อตสตอรี่บอร์ด แล้วส่งต่อเข้าสตูดิโอหรือตัดคลิปในเว็บได้ทันที
             </h1>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               หน้านี้แยกออกมาสำหรับการคิดสคริปต์โดยเฉพาะ · คิดเสร็จแล้วเลือกได้ว่าจะ (1) ส่งต่อเข้าสตูดิโอเฉพาะทาง (2) กดเรนเดอร์ตัดคลิปในหน้าเว็บด้านบน หรือ (3) ก๊อป Prompt ไป Google Flow
             </p>
           </div>
@@ -624,11 +624,11 @@ export default function NovaBrainPage() {
                 setBriefInput("");
                 setCurrentPayload(null);
                 await saveStudioState("os-brain", null);
-                showToast("ล้างกระดาน Nova Brain เพื่อเริ่มคิดงานใหม่แล้ว", "info");
+                showToast("ล้างกระดาน PK Brain เพื่อเริ่มคิดงานใหม่แล้ว", "info");
               }}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold inline-flex items-center gap-1.5 self-start cursor-pointer"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] text-slate-800 dark:text-white border border-slate-300 dark:border-slate-600 text-xs font-bold inline-flex items-center gap-1.5 self-start cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-red-500" />
+              <RotateCcw className="w-3.5 h-3.5 text-red-500 dark:text-amber-400" />
               <span>🆕 ล้างกระดานคิดงานใหม่</span>
             </button>
           )}
@@ -636,8 +636,8 @@ export default function NovaBrainPage() {
 
         {/* Step 1: Select Content Mode */}
         <div className="space-y-2">
-          <label className="block text-xs font-extrabold text-slate-700 dark:text-zinc-300">
-            ขั้นที่ 1: เลือกประเภทคลิปที่ต้องการให้ Nova Brain คิดสคริปต์ให้
+          <label className="block text-xs font-extrabold text-slate-800 dark:text-white">
+            ขั้นที่ 1: เลือกประเภทคลิปที่ต้องการให้ PK Brain คิดสคริปต์ให้
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {OS_MODES.map((mode) => {

@@ -115,7 +115,7 @@ export function StudioClipMonitorAndSocialBar({
   // Social Auto-Post & MCP state
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(["tiktok", "facebook"]);
   const [postCaption, setPostCaption] = useState<string>("");
-  const [postHashtags, setPostHashtags] = useState<string>("#NovaStudio #คลิปไวรัล #AIContent");
+  const [postHashtags, setPostHashtags] = useState<string>("#PKStudio #คลิปไวรัล #AIContent");
   const [scheduleTime, setScheduleTime] = useState<string>("");
   const [mcpWebhookUrl, setMcpWebhookUrl] = useState<string>("");
   const [isPostingSocial, setIsPostingSocial] = useState(false);
@@ -238,7 +238,7 @@ export function StudioClipMonitorAndSocialBar({
       aspectRatio: currentAspectRatio,
       scenes: currentScenes
     });
-    const safeName = (currentTitle || studioId || "Nova_Flow")
+    const safeName = (currentTitle || studioId || "PK_Studio_Flow")
       .replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]+/g, "_")
       .slice(0, 45);
     const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
@@ -310,7 +310,7 @@ export function StudioClipMonitorAndSocialBar({
             fullScriptThai: mappedScenes.map((s: any) => s.voiceoverThai).join(" "),
             scenes: mappedScenes,
             caption: `🔥 ${importedTitle}\n\n${mappedScenes.map((s: any) => s.voiceoverThai).join(" ")}`,
-            hashtags: ["#NovaStudio", "#GoogleFlow", "#AIContent"],
+            hashtags: ["#PKStudio", "#GoogleFlow", "#AIContent"],
             sourceDept: studioId,
             updatedAt: new Date().toISOString()
           }
@@ -873,11 +873,11 @@ export function StudioClipMonitorAndSocialBar({
               </div>
             </div>
 
-            {/* Box 3: Return Bridge (Flow Tool -> Nova Studio OS) */}
+            {/* Box 3: Return Bridge (Flow Tool -> PK Studio) */}
             <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-3">
               <div className="space-y-1.5">
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                  ขากลับ (Flow Tool ➔ Nova Studio)
+                  ขากลับ (Flow Tool ➔ PK Studio)
                 </span>
                 <h4 className="text-xs sm:text-sm font-extrabold text-white">
                   เจนคลิปใน Flow เสร็จแล้ว ส่งกลับมาตัดซับ & โพสต์อัตโนมัติ
@@ -927,7 +927,7 @@ export function StudioClipMonitorAndSocialBar({
                     🛠️ คำสั่งอัปเกรด {matchedUpgradeSpec.title} (สำหรับวางในช่องแชทแก้ไขของ Google Flow)
                   </span>
                   <p className="text-[11px] text-slate-400">
-                    ก๊อปปี้ข้อความชุดนี้ไปวางในช่องแชทแก้ไข Tool ของลิงก์ <span className="font-mono text-cyan-300">{matchedUpgradeSpec.url}</span> เพื่อแก้บั๊กไฟล์ MP4 เปิดไม่ได้ + เปลี่ยนชื่อใหม่ + เชื่อม NOVA STUDIO OS สมบูรณ์ 100%
+                    ก๊อปปี้ข้อความชุดนี้ไปวางในช่องแชทแก้ไข Tool ของลิงก์ <span className="font-mono text-cyan-300">{matchedUpgradeSpec.url}</span> เพื่อแก้บั๊กไฟล์ MP4 เปิดไม่ได้ + เปลี่ยนโทนดำอ่านชัด + เชื่อม PK Studio สมบูรณ์ 100%
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
