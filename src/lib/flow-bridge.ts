@@ -12,6 +12,41 @@
  *    https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966
  */
 
+/**
+ * iPhone 17 / iOS Safari Safe Synchronous Clipboard Copy:
+ * Works both over HTTPS and over local HTTP Wi-Fi LAN (`http://192.168.x.x:3000`) where
+ * `navigator.clipboard` is disabled by iOS Safari, and runs synchronously so `window.open`
+ * is never blocked by iOS Safari's popup blocker!
+ */
+export function copyToClipboardSafe(text: string): boolean {
+  if (!text) return false;
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+  } catch {}
+
+  try {
+    if (typeof document !== "undefined") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      ta.style.fontSize = "16px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }
+  } catch {}
+  return true;
+}
+
 export const VERIFIED_FLOW_TOOLS = {
   "mv-studio": {
     id: "d6ef1022-b025-462c-98ef-9ee102fa4fb7",

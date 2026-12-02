@@ -21,11 +21,14 @@ import {
   X,
   CheckCircle2,
   ArrowRight,
-  ExternalLink
+  ExternalLink,
+  Smartphone,
+  Copy
 } from "lucide-react";
 import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { AICommandBar } from "@/components/ui/AICommandBar";
+import { copyToClipboardSafe } from "@/lib/flow-bridge";
 
 interface WorkspaceHeaderProps {
   onOpenMobile?: () => void;
@@ -61,8 +64,19 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
 
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
+  const [iphoneModalOpen, setIphoneModalOpen] = useState(false);
+  const [lanUrl, setLanUrl] = useState("http://192.168.1.83:3000");
   const [flowMenuOpen, setFlowMenuOpen] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/system/network")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.lanUrl) setLanUrl(d.lanUrl);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -113,8 +127,18 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
             </div>
           </div>
 
-          {/* Right: Project Vault, Theme Toggle, Google Flow */}
+          {/* Right: iPhone 17 Connect, Project Vault, Theme Toggle, Google Flow */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIphoneModalOpen(true)}
+              className="h-9 px-2.5 sm:px-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              title="สแกน QR Code เปิดบน iPhone 17 & ติดตั้งแอปลงจอมือถือ"
+            >
+              <Smartphone className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">iPhone 17</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setVaultModalOpen(true)}
@@ -315,6 +339,92 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     ))}
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* iPhone 17 Instant QR Code & PWA Native App Guide Modal */}
+      {iphoneModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    เปิดใช้งานบน iPhone 17 (แบบแอปเต็มจอ Native PWA)
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                    รองรับ Dynamic Island, Safe-Area ด้านล่าง และอัปโหลดคลิป .MOV จากคลังรูป iPhone
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIphoneModalOpen(false)}
+                className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-4 custom-scrollbar">
+              {/* Instant Scannable QR Code for iPhone 17 Camera */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 flex flex-col items-center text-center gap-3">
+                <div className="text-xs font-extrabold text-slate-800 dark:text-zinc-100">
+                  1. เปิดกล้อง iPhone 17 สแกน QR นี้ได้เลย (ต่อ Wi-Fi วงเดียวกับคอม)
+                </div>
+                <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(lanUrl)}`}
+                    alt="iPhone 17 QR Code"
+                    width={170}
+                    height={170}
+                    className="rounded-lg block"
+                  />
+                </div>
+                <div className="flex items-center gap-2 w-full">
+                  <input
+                    type="text"
+                    readOnly
+                    value={lanUrl}
+                    className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs font-mono font-bold text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      copyToClipboardSafe(lanUrl);
+                      showToast("คัดลอกลิงก์เข้ามือถือแล้ว!", "success");
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>ก๊อปลิงก์</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 3 Steps to Add to iPhone 17 Home Screen */}
+              <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
+                <div className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
+                  2. วิธีติดตั้งเป็นไอคอนแอป &ldquo;NOVA STUDIO&rdquo; บนหน้าจอโฮม iPhone 17:
+                </div>
+                <ol className="text-xs text-slate-700 dark:text-zinc-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+                  <li>เปิดลิงก์ด้านบนใน <strong>Safari</strong> บน iPhone 17</li>
+                  <li>แตะปุ่ม <strong>แชร์ (Share ⬆️)</strong> ที่แถบด้านล่างของ Safari</li>
+                  <li>เลือก <strong>&ldquo;เพิ่มไปยังหน้าจอโฮม&rdquo; (Add to Home Screen)</strong> แล้วกด <strong>เพิ่ม</strong></li>
+                </ol>
+                <p className="text-[11px] text-emerald-800 dark:text-emerald-400 font-semibold pt-1">
+                  ✓ เปิดใช้งานแบบเต็มจอไร้แถบ URL เหมือนแอป Lative Studio ทุกประการ!
+                </p>
               </div>
             </div>
           </div>

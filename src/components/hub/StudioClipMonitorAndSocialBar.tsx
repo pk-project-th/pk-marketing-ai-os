@@ -27,7 +27,8 @@ import {
   VERIFIED_FLOW_TOOLS,
   PRO_FLOW_TOOL_UPGRADE_PROMPTS,
   buildUniversalFlowToolJson,
-  buildUniversalMasterDirectiveText
+  buildUniversalMasterDirectiveText,
+  copyToClipboardSafe
 } from "@/lib/flow-bridge";
 
 interface TimestampComment {
@@ -193,8 +194,8 @@ export function StudioClipMonitorAndSocialBar({
     });
   }, [studioId, monitorVideoUrl, comments]);
 
-  // 1-Click Copy Universal Flow JSON + optionally open exact verified Flow Tool URL
-  const handleCopyFlowJsonAndLaunch = async (targetUrl?: string, targetToolLabel?: string) => {
+  // 1-Click Copy Universal Flow JSON + optionally open exact verified Flow Tool URL (Synchronous for iPhone 17 Safari!)
+  const handleCopyFlowJsonAndLaunch = (targetUrl?: string, targetToolLabel?: string) => {
     if (currentScenes.length === 0) {
       showToast("กรุณาสร้างสคริปต์/สตอรี่บอร์ดด้านล่างอย่างน้อย 1 ช็อตก่อนส่งไป Flow Tool ครับ", "info");
       return;
@@ -206,7 +207,7 @@ export function StudioClipMonitorAndSocialBar({
       aspectRatio: currentAspectRatio,
       scenes: currentScenes
     });
-    await navigator.clipboard.writeText(jsonStr);
+    copyToClipboardSafe(jsonStr);
     setCopiedFlowKey("json");
     setTimeout(() => setCopiedFlowKey(null), 2500);
 
@@ -251,7 +252,7 @@ export function StudioClipMonitorAndSocialBar({
   };
 
   // 1-Click Copy [SHOT 1] Text Directive (for Commercial / CineBoard textareas)
-  const handleCopyDirectiveText = async () => {
+  const handleCopyDirectiveText = () => {
     if (currentScenes.length === 0) {
       showToast("กรุณาสร้างสคริปต์/สตอรี่บอร์ดก่อนคัดลอกครับ", "info");
       return;
@@ -261,7 +262,7 @@ export function StudioClipMonitorAndSocialBar({
       aspectRatio: currentAspectRatio,
       scenes: currentScenes
     });
-    await navigator.clipboard.writeText(textDirective);
+    copyToClipboardSafe(textDirective);
     setCopiedFlowKey("directive");
     setTimeout(() => setCopiedFlowKey(null), 2500);
     showToast(`📝 คัดลอกข้อความ Master Directive ([SHOT 1]..[SHOT ${currentScenes.length}]) แล้ว!`, "success");
@@ -933,7 +934,7 @@ export function StudioClipMonitorAndSocialBar({
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText(matchedUpgradeSpec.prompt);
+                      copyToClipboardSafe(matchedUpgradeSpec.prompt);
                       setCopiedFlowKey("upgrade-prompt");
                       setTimeout(() => setCopiedFlowKey(null), 2500);
                       showToast(`คัดลอกคำสั่งอัปเกรด ${matchedUpgradeSpec.title} แล้ว!`, "success");
@@ -994,6 +995,7 @@ export function StudioClipMonitorAndSocialBar({
                   ref={videoRef}
                   src={monitorVideoUrl}
                   controls
+                  playsInline
                   onTimeUpdate={(e) => setCurrentTimeSec(e.currentTarget.currentTime)}
                   className="max-h-[330px] w-auto object-contain"
                 />

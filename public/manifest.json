@@ -1,12 +1,12 @@
 {
-  "name": "PK Marketing AI OS",
-  "short_name": "PK OS",
-  "description": "AI Marketing Command Center for Content, Storyboard & Video Production",
+  "name": "NOVA STUDIO OS — AI Content & Video Hub",
+  "short_name": "NOVA STUDIO",
+  "description": "แดชบอร์ดภาพรวมช่อง สมองกลคิดคอนเทนต์ สตูดิโอทำคลิปขายของปักตะกร้า หนังสั้น MV เพลง ตัดซับอัตโนมัติ และโพสต์โซเชียล MCP รองรับ iPhone 17 เต็มรูปแบบ",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0F1014",
   "theme_color": "#0F1014",
-  "orientation": "any",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/favicon-32x32.png",
