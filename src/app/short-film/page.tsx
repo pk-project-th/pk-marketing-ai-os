@@ -599,17 +599,17 @@ export default function PKFlowProFilmStudioPage() {
       {/* =====================================================================
           1. GOLDEN-AMBER CINESERIES STUDIO HEADER
       ===================================================================== */}
-      <section className="rounded-2xl bg-[#11141D] text-white border border-amber-400/30 p-5 sm:p-6 shadow-xl space-y-4">
+      <section className="pk-glass-surface rounded-2xl bg-white dark:bg-[#11141D] text-slate-900 dark:text-white border border-amber-300/80 dark:border-amber-400/30 p-5 sm:p-6 shadow-xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/15 border border-amber-400/30 px-3 py-1 rounded-lg">
-              <Film className="w-3.5 h-3.5 text-amber-400" />
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-300 bg-amber-400/20 dark:bg-amber-400/15 border border-amber-400/50 dark:border-amber-400/30 px-3 py-1 rounded-lg">
+              <Film className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>CINESERIES STUDIO · Multi-Episode Film Director</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               CineSeries Studio — สตูดิโอกำกับหนังสั้น & ซีรีส์หลายตอน (ล็อกหน้าตัวละคร + เสียงพากย์)
             </h1>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-600 dark:text-zinc-400">
               หน้าเดียวครบทั้งตั้งค่าจำนวน EP, เลือกคนไทย/สากล, เพิ่ม/ลบตัวละครและสถานที่, ล็อกเสียง Guy/Adam/Rachel ประจำตัวละคร และเจนต่อเฉพาะฉากที่ค้างได้ทันที
             </p>
           </div>
@@ -618,7 +618,7 @@ export default function PKFlowProFilmStudioPage() {
             <button
               type="button"
               onClick={() => setProjectsModalOpen(true)}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FolderOpen className="w-3.5 h-3.5" />
               <span>คลังเรื่องที่เซฟไว้ ({savedProjects.length})</span>
@@ -635,22 +635,22 @@ export default function PKFlowProFilmStudioPage() {
         </div>
 
         {/* 4-Step Director Workflow Progress Strip */}
-        <div className="p-3 rounded-xl bg-[#0B0D13] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="p-3 rounded-xl bg-slate-50/85 dark:bg-[#0B0D13] border border-slate-200/90 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-extrabold text-amber-400">🎬 ขั้นตอนผู้กำกับ:</span>
-            <span className={`px-2.5 py-1 rounded-lg font-bold ${project.brief.trim() ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-zinc-400"}`}>
+            <span className="font-extrabold text-amber-700 dark:text-amber-400">🎬 ขั้นตอนผู้กำกับ:</span>
+            <span className={`px-2.5 py-1 rounded-lg font-bold ${project.brief.trim() ? "bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-200/70 text-slate-600 dark:bg-white/5 dark:text-zinc-400"}`}>
               ① วางพล็อต/จำนวน EP {project.brief.trim() && "✓"}
             </span>
-            <span className="text-zinc-600">➔</span>
-            <span className={`px-2.5 py-1 rounded-lg font-bold ${project.entities.length > 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-zinc-400"}`}>
+            <span className="text-slate-400 dark:text-zinc-600">➔</span>
+            <span className={`px-2.5 py-1 rounded-lg font-bold ${project.entities.length > 0 ? "bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-200/70 text-slate-600 dark:bg-white/5 dark:text-zinc-400"}`}>
               ② ตัวละคร & ฉาก & เสียง ({project.entities.length}) {project.entities.length > 0 && "✓"}
             </span>
-            <span className="text-zinc-600">➔</span>
-            <span className={`px-2.5 py-1 rounded-lg font-bold ${project.shots.length > 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-white/5 text-zinc-400"}`}>
+            <span className="text-slate-400 dark:text-zinc-600">➔</span>
+            <span className={`px-2.5 py-1 rounded-lg font-bold ${project.shots.length > 0 ? "bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-200/70 text-slate-600 dark:bg-white/5 dark:text-zinc-400"}`}>
               ③ สตอรี่บอร์ด ({project.shots.length} ช็อต) {project.shots.length > 0 && "✓"}
             </span>
-            <span className="text-zinc-600">➔</span>
-            <span className="px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 font-bold">
+            <span className="text-slate-400 dark:text-zinc-600">➔</span>
+            <span className="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300 font-bold">
               ④ เจนรูป ➔ พากย์เสียง ➔ ส่งเข้า Flow
             </span>
           </div>

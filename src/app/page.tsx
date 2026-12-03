@@ -227,25 +227,25 @@ export default function PKStudioOverviewDashboardPage() {
       {/* =====================================================================
           HERO BANNER & SEPARATED AI BRAIN LAUNCHER + 4 LATIVE-STYLE STAT CARDS
       ===================================================================== */}
-      <section className="rounded-3xl bg-[#0B0F18] text-white border border-slate-700/80 p-5 sm:p-7 shadow-xl space-y-6">
+      <section className="pk-glass-surface rounded-3xl bg-white dark:bg-[#0B0F18] text-slate-900 dark:text-white border border-white/95 dark:border-slate-700/80 p-5 sm:p-7 shadow-xl space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-4">
             <PKStudioLogo size={56} className="hidden sm:block" />
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/40 text-xs font-extrabold tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300 border border-amber-400/50 text-xs font-extrabold tracking-wide">
                   <span>PK STUDIO · PRO CREATOR HUB</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/35 text-xs font-bold">
                   <HardDrive className="w-3.5 h-3.5" />
                   <span>ฝังไฟล์อัตโนมัติ · ตัดคลิปในเว็บ · โพสต์โซเชียล MCP</span>
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                 PK Studio — แดชบอร์ดภาพรวมช่อง & ศูนย์รวมสตูดิโอผลิตสื่อครบวงจร
               </h1>
-              <p className="text-xs sm:text-sm text-slate-200 max-w-3xl">
-                โทนสีดำ Obsidian คอนทราสต์สูงอ่านสบายตา · ดูสถิติจำนวนคลิปทั้งหมด เนื้อหาของแต่ละคลิป สถานะการตัดต่อ และเลือกเข้าใช้งาน <strong>4 สตูดิโอสร้างคลิปหลัก</strong> หรือ <strong>หมวดเครื่องมือเสริม (Tools)</strong> ด้านล่าง
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-200 max-w-3xl">
+                รองรับทั้งโหมดมืด <strong>Obsidian Black</strong> และโหมดสว่าง <strong>Crystal Liquid Glass</strong> · ดูสถิติจำนวนคลิปทั้งหมด เนื้อหาของแต่ละคลิป สถานะการตัดต่อ และเลือกเข้าใช้งาน <strong>4 สตูดิโอสร้างคลิปหลัก</strong> หรือ <strong>หมวดเครื่องมือเสริม (Tools)</strong> ด้านล่าง
               </p>
             </div>
           </div>
@@ -599,7 +599,7 @@ export default function PKStudioOverviewDashboardPage() {
       {/* =====================================================================
           SECTION 3: 🧰 หมวดหมู่เครื่องมือเสริม (TOOLS & UTILITIES — ไว้ด้านล่างสุดตามที่สั่ง!)
       ===================================================================== */}
-      <section className="rounded-3xl bg-slate-100/90 dark:bg-zinc-900/90 border-2 border-teal-500/30 p-5 sm:p-6 space-y-4">
+      <section className="pk-glass-surface rounded-3xl bg-white dark:bg-zinc-900/90 border-2 border-teal-500/30 p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-zinc-800 pb-3">
           <div className="space-y-0.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">

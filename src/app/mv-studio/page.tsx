@@ -546,17 +546,17 @@ export default function MVCreatorProV53Page() {
       />
 
       {/* Header */}
-      <section className="rounded-2xl bg-[#130F1D] text-white border border-purple-500/30 p-5 sm:p-6 shadow-xl space-y-4">
+      <section className="pk-glass-surface rounded-2xl bg-white dark:bg-[#130F1D] text-slate-900 dark:text-white border border-purple-300/80 dark:border-purple-500/30 p-5 sm:p-6 shadow-xl space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-wider text-purple-300 bg-purple-500/15 border border-purple-500/30 px-3 py-1 rounded-lg">
-              <Music className="w-3.5 h-3.5 text-purple-400" />
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-wider text-purple-900 dark:text-purple-300 bg-purple-500/15 border border-purple-400/50 dark:border-purple-500/30 px-3 py-1 rounded-lg">
+              <Music className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
               <span>BEATVERSE STUDIO · MV Creator Pro v5.3</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
               BeatVerse Studio — สตูดิโอสร้าง MV เพลงจากไฟล์เพลง & รูป Character Sheet
             </h1>
-            <p className="text-xs text-purple-200/80">
+            <p className="text-xs text-slate-600 dark:text-purple-200/80">
               ฝังไฟล์เพลงและรูปในระบบ (กด F5 ไม่หาย) · ตัดแยกมุม Character Sheet สมมาตรไม่เบี้ยว · เจนต่อเฉพาะฉากที่ค้างโดยไม่ทับฉากที่เสร็จแล้ว
             </p>
           </div>
@@ -565,7 +565,7 @@ export default function MVCreatorProV53Page() {
             <button
               type="button"
               onClick={() => setProjectsOpen(true)}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-purple-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-300 text-purple-900 dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15 dark:text-purple-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FolderOpen className="w-3.5 h-3.5" />
               <span>โปรเจกต์ MV ที่เซฟไว้ ({savedProjects.length})</span>

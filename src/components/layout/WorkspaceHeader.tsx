@@ -92,7 +92,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#090C13]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 pt-[env(safe-area-inset-top)] transition-colors">
+      <header className="sticky top-0 z-30 w-full bg-white/68 dark:bg-[#090C13]/92 backdrop-blur-2xl backdrop-saturate-180 border-b border-white/90 dark:border-slate-800 shadow-[0_6px_26px_-8px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(203,213,225,0.65)] dark:shadow-none pt-[env(safe-area-inset-top)] transition-colors">
         <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-2">
           {/* Left: Mobile Menu + PK Studio Mobile Logo + Scrollable Quick Studio Switcher */}
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -100,7 +100,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
               <button
                 type="button"
                 onClick={onOpenMobile}
-                className="lg:hidden w-10 h-10 flex items-center justify-center text-slate-900 dark:text-white rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer"
+                className="lg:hidden w-10 h-10 flex items-center justify-center text-slate-900 dark:text-white rounded-xl bg-white/80 dark:bg-slate-800 border border-white dark:border-slate-700 shadow-2xs shrink-0 cursor-pointer"
                 aria-label="เปิดเมนู"
               >
                 <Menu className="w-5 h-5" />
@@ -122,7 +122,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all shrink-0 ${
                       isActive
                         ? "bg-amber-400 text-slate-950 shadow-sm"
-                        : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white"
+                        : "text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white"
                     }`}
                   >
                     {tab.label}
@@ -137,7 +137,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
             <button
               type="button"
               onClick={() => setIphoneModalOpen(true)}
-              className="h-9 px-2.5 sm:px-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-2.5 sm:px-3 rounded-xl bg-white/75 hover:bg-white dark:bg-cyan-950/60 border border-cyan-200/80 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300 shadow-2xs dark:shadow-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               title="สแกน QR Code เปิดบน iPhone 17 & ติดตั้งแอปลงจอมือถือ"
             >
               <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -147,7 +147,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
             <button
               type="button"
               onClick={() => setVaultModalOpen(true)}
-              className="h-9 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-xl bg-white/75 hover:bg-white dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 shadow-2xs dark:shadow-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               title="คลังโปรเจกต์ที่บันทึกไว้ & ซิงค์ข้ามเครื่อง"
             >
               <Cloud className="w-3.5 h-3.5 shrink-0" />
@@ -158,10 +158,20 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
             <button
               type="button"
               onClick={() => setDarkMode(!darkMode)}
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-amber-300 flex items-center justify-center cursor-pointer"
-              title="สลับโทนสว่าง / โทนมืด"
+              className="h-9 px-2.5 sm:px-3 rounded-xl bg-white/85 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-amber-300/80 dark:border-slate-700 text-slate-900 dark:text-amber-300 shadow-2xs dark:shadow-none text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all"
+              title="สลับโหมดสว่าง Crystal Glass / โหมดมืด Obsidian"
             >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {darkMode ? (
+                <>
+                  <Sun className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span className="hidden xl:inline">Glass ขาว</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span className="hidden xl:inline">Obsidian ดำ</span>
+                </>
+              )}
             </button>
 
             <div className="relative">
@@ -175,9 +185,9 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
               {flowMenuOpen && (
                 <div
                   onMouseLeave={() => setFlowMenuOpen(false)}
-                  className="absolute right-0 mt-2 w-72 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl p-2 z-50 space-y-1"
+                  className="absolute right-0 mt-2 w-72 rounded-2xl bg-white/90 dark:bg-slate-900 backdrop-blur-2xl text-slate-900 dark:text-white border border-white dark:border-slate-700 shadow-2xl p-2 z-50 space-y-1"
                 >
-                  <div className="px-2.5 py-1 text-[10px] font-mono font-bold text-amber-300 uppercase">
+                  <div className="px-2.5 py-1 text-[10px] font-mono font-bold text-amber-700 dark:text-amber-300 uppercase">
                     เปิดเครื่องมือ Google Flow ของคุณโดยตรง
                   </div>
                   <a
@@ -185,7 +195,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setFlowMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-600/25 text-xs font-bold text-emerald-300"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-500/15 dark:hover:bg-emerald-600/25 text-xs font-bold text-emerald-800 dark:text-emerald-300"
                   >
                     <span>📺 AdMaster & ShopClip (โฆษณา/ขายของ)</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -195,7 +205,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setFlowMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-amber-500/25 text-xs font-bold text-amber-300"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-amber-500/15 dark:hover:bg-amber-500/25 text-xs font-bold text-amber-800 dark:text-amber-300"
                   >
                     <span>🎬 CineSeries Studio (หนังสั้นหลาย EP)</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -205,7 +215,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setFlowMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-purple-500/25 text-xs font-bold text-purple-300"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-purple-500/15 dark:hover:bg-purple-500/25 text-xs font-bold text-purple-800 dark:text-purple-300"
                   >
                     <span>🎵 BeatVerse Studio (ทำ MV เพลง)</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />

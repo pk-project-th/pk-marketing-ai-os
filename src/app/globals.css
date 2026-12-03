@@ -3,16 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --background: #F4F6F9;
+  --background: #F5F8FC;
   --foreground: #0F172A;
-  --surface: #FFFFFF;
-  --border: #E2E8F0;
+  --surface: rgba(255, 255, 255, 0.72);
+  --border: rgba(226, 232, 240, 0.85);
   --text-primary: #0F172A;
   --text-secondary: #334155;
   --text-muted: #475569;
   --luxury-gold: #F59E0B;
-  --luxury-ai: #38BDF8;
+  --luxury-ai: #0284C7;
   --luxury-success: #10B981;
+  color-scheme: light;
 }
 
 html.dark {
@@ -39,6 +40,87 @@ body {
   font-family: 'Prompt', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
+}
+
+/* === PK STUDIO CRYSTAL PEARL & LIQUID GLASS LIGHT THEME === */
+html:not(.dark) body {
+  background-color: #F4F7FC;
+  background-image:
+    radial-gradient(ellipse 68% 54% at 12% 6%, rgba(254, 243, 199, 0.78) 0%, rgba(254, 243, 199, 0) 68%),
+    radial-gradient(ellipse 62% 52% at 88% 10%, rgba(186, 230, 253, 0.72) 0%, rgba(186, 230, 253, 0) 68%),
+    radial-gradient(ellipse 58% 50% at 82% 88%, rgba(209, 250, 229, 0.55) 0%, rgba(209, 250, 229, 0) 70%),
+    radial-gradient(ellipse 52% 46% at 16% 86%, rgba(254, 226, 226, 0.42) 0%, rgba(254, 226, 226, 0) 70%),
+    linear-gradient(180deg, #F8FAFD 0%, #EEF3FA 100%);
+  background-attachment: fixed;
+  color: #0F172A;
+}
+
+/* Frosted Liquid Glass elevation for primary surfaces in Light Mode */
+html:not(.dark) section.bg-white,
+html:not(.dark) div.bg-white.rounded-2xl,
+html:not(.dark) div.bg-white.rounded-3xl,
+html:not(.dark) div.bg-white.rounded-\[14px\],
+html:not(.dark) .pk-glass-surface,
+html:not(.dark) .luxury-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(255, 255, 255, 0.56) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.03),
+    0 16px 38px -12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 0 1px rgba(203, 213, 225, 0.55) !important;
+}
+
+/* Soft translucent glass sub-cards in Light Mode */
+html:not(.dark) .bg-slate-50,
+html:not(.dark) .bg-slate-50\/70,
+html:not(.dark) .bg-slate-50\/60 {
+  background-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Crisp Optical Glass Inputs in Light Mode */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: rgba(255, 255, 255, 0.88);
+  color: #0F172A;
+  border-color: rgba(148, 163, 184, 0.48);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.03),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #64748B;
+  opacity: 1;
+}
+
+html:not(.dark) input:focus,
+html:not(.dark) select:focus,
+html:not(.dark) textarea:focus {
+  background-color: rgba(255, 255, 255, 0.98);
+  border-color: #F59E0B !important;
+  box-shadow:
+    0 0 0 3px rgba(245, 158, 11, 0.18),
+    inset 0 1px 0 #FFFFFF !important;
+  outline: none;
+}
+
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+}
+html:not(.dark) .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
 }
 
 /* === PK STUDIO HIGH-CONTRAST DARK MODE READABILITY (WCAG AAA) === */

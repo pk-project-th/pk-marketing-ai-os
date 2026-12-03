@@ -40,7 +40,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#F4F6F9] dark:bg-[#080B11] text-[#0F172A] dark:text-[#F8FAFC] min-h-[100dvh] antialiased flex selection:bg-amber-400/30 selection:text-amber-100 transition-colors">
+      <body className="bg-[#F4F7FC] dark:bg-[#080B11] text-[#0F172A] dark:text-[#F8FAFC] min-h-[100dvh] antialiased flex selection:bg-amber-400/30 selection:text-slate-900 dark:selection:text-amber-100 transition-colors">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amber-400 focus:text-slate-950 focus:text-xs focus:font-extrabold"

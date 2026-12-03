@@ -1033,9 +1033,9 @@ export default function AffiliateStudioPage() {
           {/* 2 Embedded Reference Image Slots: Product Reference + Presenter Face Reference */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Slot 1: Product Image */}
-            <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-[#171F2E] border border-amber-300 dark:border-amber-400/50 flex flex-col items-center justify-between text-center gap-2">
+            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-[#171F2E] backdrop-blur-md border border-amber-300/80 dark:border-amber-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-none flex flex-col items-center justify-between text-center gap-2">
               <div className="text-xs font-extrabold text-slate-900 dark:text-amber-300 flex items-center gap-1.5">
-                <Camera className="w-4 h-4 text-red-600 dark:text-amber-400" />
+                <Camera className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <span>รูปสินค้าจริง (Product Lock)</span>
               </div>
               {productRefImage ? (
@@ -1060,15 +1060,15 @@ export default function AffiliateStudioPage() {
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     อัปโหลดรูปสินค้าจริงเพื่อฝังล็อกรูปทรงและสีสินค้าทุกช็อต
                   </p>
                   <button
                     type="button"
                     onClick={() => productInputRef.current?.click()}
-                    className="min-h-[38px] w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-xs font-extrabold text-slate-900 dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-amber-400"
+                    className="min-h-[38px] w-full px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white dark:bg-[#0C1018] border border-slate-300/90 dark:border-slate-600 text-xs font-extrabold text-slate-900 dark:text-white shadow-2xs dark:shadow-none inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-amber-400"
                   >
-                    <Upload className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
+                    <Upload className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     <span>เลือกรูปสินค้า</span>
                   </button>
                 </>
@@ -1083,9 +1083,9 @@ export default function AffiliateStudioPage() {
             </div>
 
             {/* Slot 2: Model / Presenter Face Reference */}
-            <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-[#171F2E] border border-amber-300 dark:border-amber-400/50 flex flex-col items-center justify-between text-center gap-2">
+            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-[#171F2E] backdrop-blur-md border border-cyan-300/80 dark:border-amber-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-none flex flex-col items-center justify-between text-center gap-2">
               <div className="text-xs font-extrabold text-slate-900 dark:text-cyan-300 flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-red-600 dark:text-cyan-400" />
+                <UserCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                 <span>รูปนายแบบ/นางแบบ (Face Lock)</span>
               </div>
               {modelRefImage ? (
@@ -1093,7 +1093,7 @@ export default function AffiliateStudioPage() {
                   <img
                     src={modelRefImage}
                     alt="Model Reference"
-                    className="w-full h-28 object-contain rounded-lg bg-white dark:bg-[#0C1018] p-1 border border-amber-300 dark:border-slate-700"
+                    className="w-full h-28 object-contain rounded-lg bg-white dark:bg-[#0C1018] p-1 border border-cyan-300 dark:border-slate-700"
                   />
                   <div className="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate">{modelFileName}</div>
                   <button
@@ -1110,15 +1110,15 @@ export default function AffiliateStudioPage() {
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     อัปโหลดรูปใบหน้านักรีวิวเพื่อล็อกคนเดิมถือสินค้าครบทุกช็อต
                   </p>
                   <button
                     type="button"
                     onClick={() => modelInputRef.current?.click()}
-                    className="min-h-[38px] w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-xs font-extrabold text-slate-900 dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-cyan-400"
+                    className="min-h-[38px] w-full px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white dark:bg-[#0C1018] border border-slate-300/90 dark:border-slate-600 text-xs font-extrabold text-slate-900 dark:text-white shadow-2xs dark:shadow-none inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-cyan-400"
                   >
-                    <Upload className="w-3.5 h-3.5 text-red-600 dark:text-cyan-400" />
+                    <Upload className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                     <span>เลือกรูปนางแบบ</span>
                   </button>
                 </>
@@ -1141,7 +1141,7 @@ export default function AffiliateStudioPage() {
           <DepartmentHandoffBar currentDeptId="affiliate" payload={payload} />
 
           {/* 1-Click Single Master Prompt Box (Dynamically Synced with Individual Shot Edits) */}
-          <div className="rounded-2xl bg-amber-50/80 dark:bg-[#141C2B] text-slate-900 dark:text-white border-2 border-amber-400 dark:border-amber-400/70 p-4 sm:p-5 space-y-3 shadow-md">
+          <div className="pk-glass-surface rounded-2xl bg-white dark:bg-[#141C2B] text-slate-900 dark:text-white border-2 border-amber-400 dark:border-amber-400/70 p-4 sm:p-5 space-y-3 shadow-md">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">

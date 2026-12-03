@@ -79,15 +79,15 @@ export const DepartmentHandoffBar: React.FC<DepartmentHandoffBarProps> = ({
       shortLabel: "ปักตะกร้า",
       href: "/affiliate",
       icon: ShoppingBag,
-      style: "bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-200"
+      style: "bg-orange-50/80 hover:bg-orange-100/90 text-orange-900 border-orange-200/90 dark:bg-orange-500/15 dark:hover:bg-orange-500/25 dark:text-orange-200 dark:border-orange-500/30"
     },
     {
       id: "short-film",
-      label: "ส่งไปทำหนังสั้น (PKFLOW)",
+      label: "ส่งไปทำหนังสั้น (CineSeries)",
       shortLabel: "ทำหนังสั้น",
       href: "/short-film",
       icon: Film,
-      style: "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
+      style: "bg-amber-50/80 hover:bg-amber-100/90 text-amber-900 border-amber-200/90 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-200 dark:border-amber-500/30"
     },
     {
       id: "mv-studio",
@@ -95,7 +95,7 @@ export const DepartmentHandoffBar: React.FC<DepartmentHandoffBarProps> = ({
       shortLabel: "ทำ MV เพลง",
       href: "/mv-studio",
       icon: Music,
-      style: "bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-200"
+      style: "bg-purple-50/80 hover:bg-purple-100/90 text-purple-900 border-purple-200/90 dark:bg-purple-500/15 dark:hover:bg-purple-500/25 dark:text-purple-200 dark:border-purple-500/30"
     },
     {
       id: "subtitles",
@@ -103,15 +103,15 @@ export const DepartmentHandoffBar: React.FC<DepartmentHandoffBarProps> = ({
       shortLabel: "ซับอัตโนมัติ",
       href: "/subtitles",
       icon: Subtitles,
-      style: "bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200"
+      style: "bg-blue-50/80 hover:bg-blue-100/90 text-blue-900 border-blue-200/90 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 dark:text-blue-200 dark:border-blue-500/30"
     },
     {
       id: "commercial",
-      label: "ส่งไปโฆษณา Commercial + เสียง AI",
-      shortLabel: "โฆษณา Flow",
+      label: "ส่งไปโฆษณา AdMaster + เสียง AI",
+      shortLabel: "โฆษณาแบรนด์",
       href: "/commercial",
       icon: Video,
-      style: "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
+      style: "bg-emerald-50/80 hover:bg-emerald-100/90 text-emerald-900 border-emerald-200/90 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-200 dark:border-emerald-500/30"
     },
     {
       id: "skills-hub",
@@ -119,7 +119,7 @@ export const DepartmentHandoffBar: React.FC<DepartmentHandoffBarProps> = ({
       shortLabel: "สกิลผู้กำกับ",
       href: "/skills-hub",
       icon: Sparkles,
-      style: "bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-indigo-200"
+      style: "bg-indigo-50/80 hover:bg-indigo-100/90 text-indigo-900 border-indigo-200/90 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-200 dark:border-indigo-500/30"
     },
     {
       id: "downloader",
@@ -127,7 +127,7 @@ export const DepartmentHandoffBar: React.FC<DepartmentHandoffBarProps> = ({
       shortLabel: "โหลดคลิป",
       href: "/downloader",
       icon: Download,
-      style: "bg-teal-50 hover:bg-teal-100 text-teal-800 border-teal-200"
+      style: "bg-teal-50/80 hover:bg-teal-100/90 text-teal-900 border-teal-200/90 dark:bg-teal-500/15 dark:hover:bg-teal-500/25 dark:text-teal-200 dark:border-teal-500/30"
     }
   ].filter((t) => t.id !== currentDeptId);
 

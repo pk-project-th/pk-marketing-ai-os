@@ -191,7 +191,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all ${
           isActive
             ? item.activeBg
-            : "border-slate-800/70 bg-[#111622] hover:bg-[#192132] text-white"
+            : "border-white/90 bg-white/62 hover:bg-white/92 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.95)] text-slate-900 dark:shadow-none dark:border-slate-800/70 dark:bg-[#111622] dark:hover:bg-[#192132] dark:text-white"
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
@@ -201,7 +201,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 ? isDarkTextActive
                   ? "bg-slate-950/15 text-slate-950"
                   : "bg-black/25 text-white"
-                : "bg-slate-900 border border-slate-800 " + item.iconColor
+                : "bg-slate-100/90 border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800 " + item.iconColor
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -209,7 +209,11 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           <div className="min-w-0">
             <div
               className={`text-xs font-extrabold leading-tight truncate ${
-                isDarkTextActive ? "text-slate-950" : "text-white"
+                isActive
+                  ? isDarkTextActive
+                    ? "text-slate-950"
+                    : "text-white"
+                  : "text-slate-900 dark:text-white"
               }`}
             >
               {item.label}
@@ -220,7 +224,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                   ? isDarkTextActive
                     ? "text-slate-900 font-semibold"
                     : "text-white/90"
-                  : "text-slate-300"
+                  : "text-slate-500 dark:text-slate-300"
               }`}
             >
               {item.sublabel}
@@ -233,7 +237,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               ? isDarkTextActive
                 ? "bg-slate-950 text-amber-300"
                 : "bg-black/30 text-white"
-              : "bg-slate-900 text-slate-300 border border-slate-800"
+              : "bg-slate-100/90 text-slate-700 border border-slate-200/90 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800"
           }`}
         >
           {item.badge}
@@ -246,31 +250,31 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/35 dark:bg-black/70 backdrop-blur-sm lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-[#070A10] text-white border-r border-slate-800 flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white/70 dark:bg-[#070A10] backdrop-blur-2xl backdrop-saturate-180 text-slate-900 dark:text-white border-r border-white/90 dark:border-slate-800 shadow-[8px_0_32px_-12px_rgba(15,23,42,0.08)] dark:shadow-none flex flex-col transition-transform duration-200 ease-out lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Bespoke Luxury Brand Header — PK STUDIO */}
-        <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-[#0B0F18]">
+        <div className="p-4 border-b border-slate-200/75 dark:border-slate-800 flex items-center justify-between bg-white/55 dark:bg-[#0B0F18]">
           <Link href="/" onClick={onCloseMobile} className="flex items-center gap-3">
             <PKStudioLogo size={42} className="drop-shadow-md" />
             <div>
-              <div className="font-black text-base text-white tracking-tight flex items-center gap-1.5">
-                <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-cyan-300 bg-clip-text text-transparent">
+              <div className="font-black text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
+                <span className="bg-gradient-to-r from-amber-700 via-amber-600 to-cyan-700 dark:from-amber-200 dark:via-amber-400 dark:to-cyan-300 bg-clip-text text-transparent">
                   PK STUDIO
                 </span>
-                <span className="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                <span className="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-900 dark:bg-amber-400/20 dark:text-amber-300 border border-amber-500/40">
                   PRO
                 </span>
               </div>
-              <div className="text-[11px] text-slate-200 font-semibold flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="text-[11px] text-slate-600 dark:text-slate-200 font-semibold flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                 <span>ฝังไฟล์อัตโนมัติ · ตัดคลิปในเว็บ</span>
               </div>
             </div>
@@ -278,7 +282,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           {onCloseMobile && (
             <button
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg"
+              className="lg:hidden p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg"
               aria-label="ปิดเมนู"
             >
               <X className="w-5 h-5" />
@@ -290,7 +294,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           {/* Group 1: Core Overview & AI Brain */}
           <div className="space-y-1">
             <div className="px-2 flex items-center justify-between">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
                 1. ภาพรวม & สมองกลคิดคอนเทนต์
               </span>
             </div>
@@ -300,7 +304,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           {/* Group 2: Creative Studios */}
           <div className="space-y-1">
             <div className="px-2 flex items-center justify-between">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 2. สตูดิโอสร้างคลิปหลัก (Studios)
               </span>
             </div>
@@ -311,18 +315,18 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 key={cDept.id}
                 href={`/skills-hub?dept=${encodeURIComponent(cDept.id)}`}
                 onClick={onCloseMobile}
-                className="flex items-center justify-between px-3 py-2 rounded-xl border border-violet-500/30 bg-violet-950/30 hover:bg-violet-900/40 text-violet-100 transition-all"
+                className="flex items-center justify-between px-3 py-2 rounded-xl border border-violet-300/70 bg-violet-50/70 hover:bg-violet-100/80 text-violet-950 dark:border-violet-500/30 dark:bg-violet-950/30 dark:hover:bg-violet-900/40 dark:text-violet-100 transition-all"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-violet-600/30 text-violet-300 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-700 dark:bg-violet-600/30 dark:text-violet-300 flex items-center justify-center shrink-0">
                     <Layers className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold truncate">{cDept.name}</div>
-                    <div className="text-[10px] text-violet-300 truncate">{cDept.sublabel}</div>
+                    <div className="text-[10px] text-violet-700 dark:text-violet-300 truncate">{cDept.sublabel}</div>
                   </div>
                 </div>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/30 text-violet-200 font-bold">
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-200/80 text-violet-900 dark:bg-violet-500/30 dark:text-violet-200 font-bold">
                   {cDept.badge}
                 </span>
               </Link>
@@ -330,9 +334,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           </div>
 
           {/* Group 3: Tools & Utilities (At Bottom as Requested) */}
-          <div className="space-y-1 pt-1 border-t border-slate-800/80">
+          <div className="space-y-1 pt-1 border-t border-slate-200/80 dark:border-slate-800/80">
             <div className="px-2 flex items-center justify-between">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-400 flex items-center gap-1">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400 flex items-center gap-1">
                 <Wrench className="w-3 h-3" />
                 <span>3. หมวดหมู่เครื่องมือเสริม (Tools)</span>
               </span>
@@ -341,14 +345,14 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           </div>
 
           {/* Settings */}
-          <div className="pt-1 border-t border-slate-800/80 space-y-1">
+          <div className="pt-1 border-t border-slate-200/80 dark:border-slate-800/80 space-y-1">
             <Link
               href="/settings"
               onClick={onCloseMobile}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                 pathname === "/settings"
-                  ? "bg-slate-800 text-white"
-                  : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                  ? "bg-slate-200/80 text-slate-950 dark:bg-slate-800 dark:text-white"
+                  : "text-slate-600 hover:text-slate-950 hover:bg-white/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50"
               }`}
             >
               <Settings className="w-4 h-4" />
@@ -358,13 +362,13 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         </nav>
 
         {/* Bottom Persistent File & Project Box */}
-        <div className="p-3 border-t border-slate-800 bg-[#0A0C10] space-y-2">
-          <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
-            <span className="font-bold flex items-center gap-1 text-emerald-400">
+        <div className="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-[#0A0C10] space-y-2">
+          <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 px-1">
+            <span className="font-bold flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>สร้างแล้วทั้งหมด</span>
             </span>
-            <span className="font-mono font-bold text-cyan-300">{vaultProjects.length} คลิป</span>
+            <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">{vaultProjects.length} คลิป</span>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
@@ -374,17 +378,17 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 exportVaultJson();
                 showToast("บันทึกไฟล์โปรเจกต์ทั้งหมด (.pkstudio.json) ลงเครื่องแล้ว!", "success");
               }}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white border border-slate-200/90 text-slate-900 shadow-2xs dark:shadow-none dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 text-[11px] font-bold dark:text-white flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5 text-emerald-400" />
+              <Save className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>เซฟโปรเจกต์</span>
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white border border-slate-200/90 text-slate-900 shadow-2xs dark:shadow-none dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 text-[11px] font-bold dark:text-white flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
+              <FolderOpen className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>โหลดโปรเจกต์</span>
             </button>
             <input
@@ -417,7 +421,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 const r = await pullFromCloud();
                 showToast(r.message, r.success ? "success" : "info");
               }}
-              className="min-h-[32px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+              className="min-h-[32px] px-2 py-1 rounded-lg bg-white/85 hover:bg-white border border-slate-200/90 text-cyan-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 dark:text-cyan-300 text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
             >
               <Cloud className="w-3 h-3" />
               <span>ดึงงานเข้ามือถือ</span>
