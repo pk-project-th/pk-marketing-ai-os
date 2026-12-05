@@ -602,18 +602,18 @@ export default function PKBrainPage() {
       />
 
       {/* Main PK Brain Script Generator */}
-      <section className="rounded-2xl bg-white dark:bg-[#111622] border border-slate-200/90 dark:border-slate-700/90 p-5 sm:p-6 shadow-md space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-800 dark:text-amber-300 border border-amber-400/40 text-xs font-extrabold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>PK STUDIO · PK BRAIN สมองกลคิดคอนเทนต์ & เขียนสคริปต์กลาง</span>
+      <section className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] p-6 sm:p-7 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 border-b border-zinc-950/[0.06] dark:border-white/[0.07] pb-5">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-zinc-950/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 text-[11px] font-mono font-semibold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>PK Brain · Central AI Scriptwriter</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-              คิดไอเดีย เขียนบทพากย์ไทย แยกช็อตสตอรี่บอร์ด แล้วส่งต่อเข้าสตูดิโอหรือตัดคลิปในเว็บได้ทันที
+            <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
+              คิดไอเดีย เขียนบทพากย์ไทย แยกช็อตสตอรี่บอร์ด และส่งต่อเข้าสตูดิโอ
             </h1>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              หน้านี้แยกออกมาสำหรับการคิดสคริปต์โดยเฉพาะ · คิดเสร็จแล้วเลือกได้ว่าจะ (1) ส่งต่อเข้าสตูดิโอเฉพาะทาง (2) กดเรนเดอร์ตัดคลิปในหน้าเว็บด้านบน หรือ (3) ก๊อป Prompt ไป Google Flow
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              สมองกลคิดคอนเทนต์ส่วนกลาง คิดเสร็จแล้วเลือกส่งต่อเข้าสตูดิโอเฉพาะทาง เรนเดอร์ตัดคลิปในหน้าเว็บ หรือคัดลอก Prompt ไป Google Flow ได้ทันที
             </p>
           </div>
 
@@ -626,20 +626,20 @@ export default function PKBrainPage() {
                 await saveStudioState("os-brain", null);
                 showToast("ล้างกระดาน PK Brain เพื่อเริ่มคิดงานใหม่แล้ว", "info");
               }}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] text-slate-800 dark:text-white border border-slate-300 dark:border-slate-600 text-xs font-bold inline-flex items-center gap-1.5 self-start cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.05] dark:hover:bg-white/[0.09] text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 self-start cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-red-500 dark:text-amber-400" />
-              <span>🆕 ล้างกระดานคิดงานใหม่</span>
+              <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
+              <span>เริ่มคิดงานใหม่</span>
             </button>
           )}
         </div>
 
         {/* Step 1: Select Content Mode */}
-        <div className="space-y-2">
-          <label className="block text-xs font-extrabold text-slate-800 dark:text-white">
-            ขั้นที่ 1: เลือกประเภทคลิปที่ต้องการให้ PK Brain คิดสคริปต์ให้
+        <div className="space-y-2.5">
+          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+            1. เลือกประเภทคอนเทนต์ที่ต้องการให้คิดสคริปต์
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {OS_MODES.map((mode) => {
               const active = selectedMode === mode.id;
               return (
@@ -649,12 +649,12 @@ export default function PKBrainPage() {
                   onClick={() => handleSelectMode(mode.id)}
                   className={`p-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer ${
                     active
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                      : "bg-slate-50 dark:bg-zinc-800/70 text-slate-800 dark:text-zinc-200 border-slate-200 dark:border-zinc-700 hover:border-emerald-400"
+                      ? "bg-zinc-900 text-white border-zinc-900 shadow-xs dark:bg-white/[0.10] dark:text-white dark:border-white/20"
+                      : "bg-zinc-50/75 hover:bg-white text-zinc-800 border-zinc-950/[0.065] dark:bg-white/[0.03] dark:hover:bg-white/[0.06] dark:text-zinc-200 dark:border-white/[0.07]"
                   }`}
                 >
-                  <div className="text-xs font-extrabold leading-snug">{mode.label}</div>
-                  <div className={`text-[10px] mt-1 font-mono ${active ? "text-emerald-100" : "text-slate-500 dark:text-zinc-400"}`}>
+                  <div className="text-xs font-semibold leading-snug">{mode.label}</div>
+                  <div className={`text-[10px] mt-1 font-mono ${active ? "text-amber-400" : "text-zinc-400 dark:text-zinc-500"}`}>
                     {mode.badge}
                   </div>
                 </button>
@@ -664,14 +664,14 @@ export default function PKBrainPage() {
         </div>
 
         {/* Step 2: Brief Input & Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-8 space-y-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-8 space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-extrabold text-slate-700 dark:text-zinc-300">
-                ขั้นที่ 2: พิมพ์โจทย์ สินค้า พล็อตเรื่อง หรือไอเดียของคุณ
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                2. พิมพ์โจทย์ สินค้า พล็อตเรื่อง หรือไอเดียของคุณ
               </label>
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                สตูดิโอปลายทาง: {activeModeConfig.targetLabel}
+              <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                ปลายทาง: {activeModeConfig.targetLabel}
               </span>
             </div>
 
@@ -680,17 +680,17 @@ export default function PKBrainPage() {
               value={briefInput}
               onChange={(e) => setBriefInput(e.target.value)}
               placeholder={activeModeConfig.placeholder}
-              className="w-full rounded-xl bg-slate-50 dark:bg-zinc-800/90 border border-slate-300 dark:border-zinc-700 px-4 py-3 text-sm text-slate-900 dark:text-white"
+              className="w-full rounded-xl px-4 py-3 text-sm"
             />
 
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-[11px] font-bold text-slate-400">ตัวอย่างโจทย์กดลองได้:</span>
+              <span className="text-[11px] font-medium text-zinc-400">ตัวอย่างโจทย์:</span>
               {activeModeConfig.examples.map((ex, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setBriefInput(ex)}
-                  className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 cursor-pointer text-left"
+                  className="text-[11px] px-2.5 py-1 rounded-md bg-zinc-50 hover:bg-zinc-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/[0.07] cursor-pointer text-left transition-colors"
                 >
                   &ldquo;{ex.slice(0, 48)}...&rdquo;
                 </button>
@@ -698,60 +698,60 @@ export default function PKBrainPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-4 flex flex-col justify-between gap-2.5 bg-slate-50 dark:bg-zinc-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-zinc-700/70">
-            <div className="space-y-2.5">
+          <div className="lg:col-span-4 flex flex-col justify-between gap-3 bg-zinc-50/75 dark:bg-white/[0.03] p-4 rounded-xl border border-zinc-950/[0.065] dark:border-white/[0.08]">
+            <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-extrabold text-slate-700 dark:text-zinc-300 mb-1">
-                  คำลงท้ายบทพากย์ (ล็อกคำเดียว ห้ามปน ครับ/ค่ะ)
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  คำลงท้ายบทพากย์
                 </label>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-zinc-950/[0.045] dark:bg-white/[0.05] border border-zinc-950/[0.06] dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => handleSwitchPoliteParticle("ครับ")}
-                    className={`py-1.5 px-2.5 rounded-lg text-xs font-extrabold border cursor-pointer ${
+                    className={`py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all ${
                       politeParticle === "ครับ"
-                        ? "bg-slate-900 text-white dark:bg-emerald-600 border-slate-900"
-                        : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200"
+                        ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
+                        : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                     }`}
                   >
-                    👨 ลงท้าย &ldquo;ครับ&rdquo;
+                    ครับ (ชาย)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSwitchPoliteParticle("ค่ะ")}
-                    className={`py-1.5 px-2.5 rounded-lg text-xs font-extrabold border cursor-pointer ${
+                    className={`py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all ${
                       politeParticle === "ค่ะ"
-                        ? "bg-slate-900 text-white dark:bg-emerald-600 border-slate-900"
-                        : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200"
+                        ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
+                        : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                     }`}
                   >
-                    👩 ลงท้าย &ldquo;ค่ะ&rdquo;
+                    ค่ะ (หญิง)
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-extrabold text-slate-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     สัดส่วนภาพ
                   </label>
                   <select
                     value={aspectRatio}
                     onChange={(e) => setAspectRatio(e.target.value as "9:16" | "16:9")}
-                    className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700"
+                    className="w-full h-9 px-2.5 rounded-lg text-xs font-semibold"
                   >
-                    <option value="9:16">📱 9:16 แนวตั้ง</option>
-                    <option value="16:9">🖥️ 16:9 แนวนอน</option>
+                    <option value="9:16">9:16 แนวตั้ง</option>
+                    <option value="16:9">16:9 แนวนอน</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-extrabold text-slate-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     จำนวนช็อต
                   </label>
                   <select
                     value={sceneCount}
                     onChange={(e) => setSceneCount(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700"
+                    className="w-full h-9 px-2.5 rounded-lg text-xs font-semibold"
                   >
                     <option value={4}>4 ช็อต</option>
                     <option value={5}>5 ช็อต</option>
@@ -770,7 +770,7 @@ export default function PKBrainPage() {
               type="button"
               disabled={isGenerating}
               onClick={handleGenerateFromOS}
-              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              className="w-full h-11 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-[0.98] transition-all"
             >
               {isGenerating ? (
                 <>
@@ -779,8 +779,8 @@ export default function PKBrainPage() {
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>⚡ คิดคอนเทนต์ + แยก {sceneCount} ช็อตทันที</span>
+                  <Sparkles className="w-4 h-4 text-amber-400 dark:text-amber-600" />
+                  <span>คิดคอนเทนต์ + แยก {sceneCount} ช็อตทันที</span>
                 </>
               )}
             </button>
@@ -789,15 +789,15 @@ export default function PKBrainPage() {
 
         {/* Step 3: Output Handoff & Single Master Prompt */}
         {currentPayload && (
-          <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-zinc-800">
-            <div className="p-4 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border-2 border-emerald-400/70 dark:border-emerald-800 space-y-3">
+          <div className="space-y-4 pt-4 border-t border-zinc-950/[0.06] dark:border-white/[0.07]">
+            <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-950/[0.07] dark:border-white/[0.08] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                    🚀 ขั้นที่ 3: ส่งสคริปต์นี้ไปทำต่อในสตูดิโอเฉพาะทาง (ฝังข้อมูลให้อัตโนมัติ)
+                  <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Ready to Handoff · พร้อมส่งต่อเข้าสตูดิโอ
                   </span>
-                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    สคริปต์ &ldquo;{currentPayload.title}&rdquo; ({currentPayload.scenes.length} ช็อต) พร้อมส่งต่อแล้ว:
+                  <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
+                    &ldquo;{currentPayload.title}&rdquo; ({currentPayload.scenes.length} ช็อต)
                   </h3>
                 </div>
                 <button
@@ -809,14 +809,14 @@ export default function PKBrainPage() {
                       activeModeConfig.targetLabel
                     )
                   }
-                  className="min-h-[42px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 self-start cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-2 self-start cursor-pointer"
                 >
-                  <span>ส่งเข้า {activeModeConfig.targetLabel} ทันที</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>ส่งเข้า {activeModeConfig.targetLabel}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {TARGET_STUDIOS.map((app) => {
                   const Icon = app.icon;
                   return (
@@ -824,7 +824,7 @@ export default function PKBrainPage() {
                       key={app.id}
                       type="button"
                       onClick={() => handleDirectSendToApp(app.studioKey, app.href, app.title)}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-emerald-600 hover:text-white text-slate-800 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="h-8 px-3 rounded-lg bg-white hover:bg-zinc-900 hover:text-white dark:bg-white/[0.05] dark:hover:bg-white dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all"
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>ส่งไป {app.title}</span>
@@ -835,14 +835,14 @@ export default function PKBrainPage() {
             </div>
 
             {/* 1-Click Single Master Prompt */}
-            <div className="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/80 space-y-2.5">
+            <div className="p-4 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-950/[0.07] dark:border-white/[0.08] space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500 text-slate-950">
-                    1-CLICK SINGLE MASTER PROMPT
+                  <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    Single Master Prompt
                   </span>
-                  <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-1">
-                    พรอมต์รวมชุดเดียวครบทั้ง {currentPayload.scenes.length} ช็อต (สำหรับก๊อปไปวางใน Google Flow หรือบันทึกเก็บไว้)
+                  <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white mt-0.5">
+                    พรอมต์รวมชุดเดียวครบทั้ง {currentPayload.scenes.length} ช็อต
                   </h4>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -851,21 +851,21 @@ export default function PKBrainPage() {
                     onClick={() => {
                       navigator.clipboard.writeText(singleMasterPrompt);
                       setCopiedId("os-master-prompt");
-                      showToast(`คัดลอก Single Master Prompt (${currentPayload.scenes.length} ช็อต) แล้ว!`, "success");
+                      showToast(`คัดลอก Single Master Prompt (${currentPayload.scenes.length} ช็อต) แล้ว`, "success");
                       setTimeout(() => setCopiedId(null), 2000);
                     }}
-                    className="min-h-[38px] px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedId === "os-master-prompt" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>📋 คัดลอก Single Master Prompt</span>
+                    <span>คัดลอก Master Prompt</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleExportMasterScriptFile("txt")}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-white hover:bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.1] text-zinc-800 dark:text-zinc-200 text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
                   >
                     <FileDown className="w-3.5 h-3.5" />
-                    <span>บันทึก .TXT</span>
+                    <span>.TXT</span>
                   </button>
                 </div>
               </div>
@@ -873,7 +873,7 @@ export default function PKBrainPage() {
                 readOnly
                 rows={4}
                 value={singleMasterPrompt}
-                className="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-amber-200 dark:border-zinc-700 text-[11px] font-mono text-slate-800 dark:text-zinc-200"
+                className="w-full p-3 rounded-lg text-xs font-mono"
               />
             </div>
 

@@ -4,9 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  LayoutDashboard,
   Sparkles,
   Subtitles,
-  Download,
   Film,
   ShoppingBag
 } from "lucide-react";
@@ -15,17 +15,17 @@ export const WorkspaceBottomNav: React.FC = () => {
   const pathname = usePathname();
 
   const NAV_ITEMS = [
-    { label: "หน้ารวม", href: "/", icon: Sparkles, highlight: true },
+    { label: "หน้ารวม", href: "/", icon: LayoutDashboard },
     { label: "คิดบท AI", href: "/brain", icon: Sparkles },
     { label: "ปักตะกร้า", href: "/affiliate", matchPrefixes: ["/affiliate", "/commercial"], icon: ShoppingBag },
     { label: "หนังสั้น/MV", href: "/short-film", matchPrefixes: ["/short-film", "/mv-studio"], icon: Film },
-    { label: "Tools เสริม", href: "/subtitles", matchPrefixes: ["/subtitles", "/downloader", "/publisher"], icon: Subtitles }
+    { label: "เครื่องมือ", href: "/subtitles", matchPrefixes: ["/subtitles", "/downloader", "/publisher"], icon: Subtitles }
   ];
 
   return (
     <nav
-      aria-label="เมนูหลักบนมือถือ"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white/74 dark:bg-[#0D0F14]/92 backdrop-blur-2xl backdrop-saturate-180 border-t border-white/95 dark:border-zinc-800 lg:hidden px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_28px_-8px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-none"
+      aria-label="เมนูหลักบนสมาร์ตโฟน"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-white/82 dark:bg-[#0D0D10]/92 backdrop-blur-2xl backdrop-saturate-150 border-t border-zinc-950/[0.065] dark:border-white/[0.08] md:hidden px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
     >
       <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
         {NAV_ITEMS.map((item) => {
@@ -37,28 +37,22 @@ export const WorkspaceBottomNav: React.FC = () => {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center min-h-[52px] rounded-xl transition-all select-none active:scale-95 ${
+              className={`flex flex-col items-center justify-center min-h-[48px] rounded-lg transition-all select-none active:scale-95 ${
                 isActive
-                  ? "text-slate-950 dark:text-white font-extrabold"
-                  : "text-slate-500 dark:text-zinc-400"
+                  ? "text-zinc-950 dark:text-white font-semibold"
+                  : "text-zinc-400 dark:text-zinc-500"
               }`}
             >
-              {item.highlight ? (
-                <div
-                  className={`w-10 h-7 rounded-xl mb-1 flex items-center justify-center ${
-                    isActive
-                      ? "bg-amber-400 text-slate-950 shadow-xs"
-                      : "bg-amber-100/80 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
-              ) : (
-                <div className="w-7 h-7 flex items-center justify-center mb-0.5">
-                  <Icon className={`w-5 h-5 ${isActive ? "text-amber-600 dark:text-amber-400" : "text-slate-400"}`} />
-                </div>
-              )}
-              <span className="text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap">
+              <div
+                className={`w-8 h-6 rounded-md flex items-center justify-center mb-0.5 transition-colors ${
+                  isActive
+                    ? "bg-zinc-900 text-white dark:bg-white/[0.12] dark:text-amber-400"
+                    : ""
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] leading-none tracking-tight whitespace-nowrap">
                 {item.label}
               </span>
             </Link>

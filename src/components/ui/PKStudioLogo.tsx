@@ -8,11 +8,12 @@ interface PKStudioLogoProps {
 }
 
 /**
- * Bespoke Luxury Vector Emblem for PK Studio
- * Deep Obsidian Squircle + Champagne Gold "PK" Monogram + Electric Cyan Cinema Play Prism
+ * Architectural Geometric Studio Emblem for PK Studio
+ * Inspired by Linear / Runway / Apple Pro Apps:
+ * Anodized Obsidian Squircle + Specular Glass Rim + Precision Geometric Prism Monogram
  */
 export const PKStudioLogo: React.FC<PKStudioLogoProps> = ({
-  size = 40,
+  size = 36,
   className = ""
 }) => {
   return (
@@ -23,57 +24,56 @@ export const PKStudioLogo: React.FC<PKStudioLogoProps> = ({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 select-none ${className}`}
-      aria-label="PK Studio Logo"
+      aria-label="PK Studio"
     >
       <defs>
-        <linearGradient id="pkBgGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#141B29" />
-          <stop offset="55%" stopColor="#0B0F17" />
-          <stop offset="100%" stopColor="#06080D" />
+        <linearGradient id="pkAtelierBg" x1="16" y1="8" x2="104" y2="114" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#27272A" />
+          <stop offset="45%" stopColor="#121215" />
+          <stop offset="100%" stopColor="#09090B" />
         </linearGradient>
-        <linearGradient id="pkRimGrad" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.85" />
-          <stop offset="50%" stopColor="#F59E0B" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.75" />
+        <linearGradient id="pkAtelierRim" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
+          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.28" />
         </linearGradient>
-        <linearGradient id="pkGoldGrad" x1="22" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FEF08A" />
-          <stop offset="45%" stopColor="#FBBF24" />
+        <linearGradient id="pkPearlBlade" x1="30" y1="28" x2="72" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#D4D4D8" />
+        </linearGradient>
+        <linearGradient id="pkGoldPrism" x1="54" y1="32" x2="94" y2="88" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="55%" stopColor="#F59E0B" />
           <stop offset="100%" stopColor="#D97706" />
-        </linearGradient>
-        <linearGradient id="pkCyanPlay" x1="68" y1="30" x2="104" y2="88" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#67E8F9" />
-          <stop offset="100%" stopColor="#0284C7" />
         </linearGradient>
       </defs>
 
-      {/* Outer Luxury Obsidian Squircle */}
-      <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#pkBgGrad)" />
-      <rect x="5.5" y="5.5" width="109" height="109" rx="26.5" stroke="url(#pkRimGrad)" strokeWidth="2.5" />
+      {/* Precision Anodized Squircle */}
+      <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#pkAtelierBg)" />
+      <rect x="7" y="7" width="106" height="106" rx="27" stroke="url(#pkAtelierRim)" strokeWidth="2" />
 
-      {/* Subtle Top Studio Lens Glow */}
-      <ellipse cx="60" cy="22" rx="38" ry="14" fill="#FBBF24" fillOpacity="0.08" />
-
-      {/* Bold Architectural "P" */}
+      {/* Subtle Top Specular Glass Sheen */}
       <path
-        d="M24 31H47C57.5 31 64 37.2 64 46.5C64 55.8 57.5 62 47 62H36.5V89H24V31ZM36.5 41.5V51.5H45.8C50.2 51.5 52.5 49.5 52.5 46.5C52.5 43.5 50.2 41.5 45.8 41.5H36.5Z"
-        fill="url(#pkGoldGrad)"
+        d="M34 8H86C99.2548 8 110 18.7452 110 32V36C92 26 28 26 10 36V32C10 18.7452 20.7452 8 34 8Z"
+        fill="#FFFFFF"
+        fillOpacity="0.04"
       />
 
-      {/* Bold Architectural "K" Stem + Lower Leg in Gold, Upper Prism Wing as Cyan Play Triangle */}
+      {/* Left Architectural Pillar (Abstract 'P' Stem + Frame Edge) */}
+      <rect x="33" y="31" width="13" height="58" rx="6.5" fill="url(#pkPearlBlade)" />
+
+      {/* Upper Loop / Lens Arc + Play Prism Wing (Abstract 'P' & 'K' Fusion) */}
       <path
-        d="M68 31H80.5V56.5L97 89H83.2L71.5 65.5L80.5 56.5V89H68V31Z"
-        fill="url(#pkGoldGrad)"
+        d="M53 33.5C53 31.567 55.145 30.408 56.779 31.442L87.845 51.105C90.718 52.923 90.718 57.077 87.845 58.895L56.779 78.558C55.145 79.592 53 78.433 53 76.5V33.5Z"
+        fill="url(#pkGoldPrism)"
       />
 
-      {/* Iconic Cinema Play Prism Forming Upper-Right Wing of K */}
+      {/* Lower Kinetic K-Kick Accent */}
       <path
-        d="M78 53.5L98.5 32.5C100.2 30.8 103 32 103 34.4V51.5L78 53.5Z"
-        fill="url(#pkCyanPlay)"
+        d="M62 69L83.5 85.2C85.6 86.8 84.45 90 81.8 90H66.5C64.8 90 63.2 89.2 62.2 87.8L54.5 77.2L62 69Z"
+        fill="url(#pkPearlBlade)"
+        fillOpacity="0.92"
       />
-
-      {/* Star Spark Accent */}
-      <circle cx="96" cy="24" r="3" fill="#FEF08A" />
     </svg>
   );
 };

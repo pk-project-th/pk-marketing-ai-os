@@ -804,216 +804,233 @@ export default function AffiliateStudioPage() {
         }}
       />
 
-      {/* Top Department Header — High-Contrast Obsidian Black & Champagne Gold / Coral Red */}
-      <section className="rounded-2xl bg-white dark:bg-[#111622] text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700/90 p-5 sm:p-6 shadow-md space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1.5">
+      {/* Main ShopClip Studio Workspace — Calm Architectural Liquid Glass & Obsidian */}
+      <section className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 border border-zinc-950/[0.065] dark:border-white/[0.08] p-6 sm:p-7 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 border-b border-zinc-950/[0.06] dark:border-white/[0.07] pb-5">
+          <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300 border border-amber-400/60">
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>PK Studio · ShopClip CineBoard</span>
-              </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border dark:border-emerald-500/40 text-[11px] font-bold">
-                <HardDrive className="w-3.5 h-3.5" />
-                ฝังรูปสินค้า & สตอรี่บอร์ดอัตโนมัติ (สลับหน้า/รีเฟรชงานไม่หาย)
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-zinc-950/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300">
+                <ShoppingBag className="w-3.5 h-3.5 text-amber-500" />
+                <span>ShopClip Studio · CineBoard 4.0</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>Auto-Save ฝังรูปสินค้า & สตอรี่บอร์ดอัตโนมัติ</span>
               </span>
             </div>
-            <h1 className="text-2xl font-extrabold text-slate-950 dark:text-white tracking-tight">
-              ShopClip Studio — สตูดิโอทำคลิปสั้นไวรัล & ปักตะกร้า (9:16 Video / 4:5 Photo Set)
+            <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
+              สตูดิโอทำคลิปสั้นขายของ & ปักตะกร้า (9:16 Video / 4:5 Photo Set)
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              รองรับสูงสุด 50 ช็อตต่อเนื่อง · ล็อกคำลงท้ายเดี่ยว (ครับ หรือ ค่ะ ห้ามปนกัน) · แนบรูปสินค้า + รูปนางแบบล็อกความต่อเนื่อง · คัดลอก Single Master Prompt ที่ซิงค์กับทุกช็อตแบบเรียลไทม์
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              วางโครงเรื่อง 4–50 ช็อต ล็อกคำลงท้ายเดี่ยว (ครับ หรือ ค่ะ) แนบรูปสินค้าและใบหน้านางแบบเพื่อล็อกความต่อเนื่อง พร้อมคัดลอก Single Master Prompt ที่ซิงค์ทุกช็อตอัตโนมัติ
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {activeHandoff && (
               <button
                 type="button"
                 onClick={() => {
                   setPayload(activeHandoff);
                   setProductName(activeHandoff.productInfo?.productName || activeHandoff.title);
-                  showToast("ซิงค์ข้อมูลล่าสุดจาก PK Brain เข้าแผนกปักตะกร้าแล้ว!", "success");
+                  showToast("ซิงค์โจทย์จาก PK Brain เข้าสตูดิโอเรียบร้อย", "success");
                 }}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#F71C25] hover:bg-red-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
                 <span>ดึงโจทย์จาก PK Brain</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleNewProject}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232E45] text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.05] dark:hover:bg-white/[0.09] text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-red-500 dark:text-amber-400" />
-              <span>🆕 เริ่มโปรเจกต์ใหม่</span>
+              <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
+              <span>เริ่มโปรเจกต์ใหม่</span>
             </button>
           </div>
         </div>
 
-        {/* Dual-Mode & 3 Formula Selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {/* 3 Clean Studio Mode Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             {
               id: "AFFILIATE_5SHOT" as const,
               ratio: "9:16" as const,
-              title: "🎬 โหมดวิดีโอปักตะกร้า 9:16 (TikTok / Reels)",
+              tag: "9:16 REELS / TIKTOK",
+              title: "วิดีโอปักตะกร้าขายตรง",
               desc: "Hook หยุดนิ้ว ➔ โชว์สินค้า ➔ สาธิต ➔ ผลลัพธ์ ➔ ชี้เป้าตะกร้า"
             },
             {
               id: "VIRAL_STORY" as const,
               ratio: "9:16" as const,
-              title: "🔥 โหมดคลิปสั้นไวรัล / ละครสั้นหักมุมขายของ 9:16",
-              desc: "เปิดเรื่องดึงคนดูจนจบ แล้วหักมุมเข้าสินค้าแบบเนียนๆ"
+              tag: "9:16 VIRAL STORY",
+              title: "คลิปสั้นไวรัล / หักมุมเข้าสินค้า",
+              desc: "เล่าเรื่องดึงคนดูจนจบ แล้วเชื่อมเข้าจุดเด่นสินค้าแบบเนียนๆ"
             },
             {
               id: "PHOTO_PACK" as const,
               ratio: "4:5" as const,
-              title: "📸 โหมดเซ็ตภาพนิ่งไลฟ์สไตล์ & สินค้า 4:5",
-              desc: "สร้างอัลบั้มภาพสินค้า + นางแบบถือสินค้า ลง IG / Facebook / Shopee"
+              tag: "4:5 PHOTO CAROUSEL",
+              title: "เซ็ตภาพนิ่งไลฟ์สไตล์ & สินค้า",
+              desc: "สร้างอัลบั้มภาพสินค้า + นางแบบถือสินค้า ลง IG / FB / Shopee"
             }
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => {
-                setStudioMode(m.id);
-                setAspectRatio(m.ratio);
-              }}
-              className={`p-3.5 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer ${
-                studioMode === m.id
-                  ? "bg-amber-400 text-slate-950 border-amber-300 shadow-md"
-                  : "bg-slate-50 dark:bg-[#171F2E] text-slate-900 dark:text-white border-slate-300 dark:border-slate-700 hover:border-amber-400"
-              }`}
-            >
-              <div className="text-xs font-extrabold">{m.title}</div>
-              <div className={`text-[11px] mt-0.5 font-medium ${studioMode === m.id ? "text-slate-800" : "text-slate-600 dark:text-slate-300"}`}>
-                {m.desc}
-              </div>
-            </button>
-          ))}
+          ].map((m) => {
+            const active = studioMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => {
+                  setStudioMode(m.id);
+                  setAspectRatio(m.ratio);
+                }}
+                className={`p-4 rounded-xl border text-left transition-all duration-150 active:scale-[0.99] cursor-pointer ${
+                  active
+                    ? "bg-zinc-900 text-white border-zinc-900 shadow-[0_4px_14px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.14)] dark:bg-white/[0.10] dark:text-white dark:border-white/20"
+                    : "bg-zinc-50/75 hover:bg-white text-zinc-900 border-zinc-950/[0.065] hover:border-zinc-950/15 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] dark:text-zinc-200 dark:border-white/[0.07]"
+                }`}
+              >
+                <div
+                  className={`text-[10px] font-mono font-semibold tracking-wider mb-1 ${
+                    active ? "text-amber-400" : "text-zinc-400 dark:text-zinc-500"
+                  }`}
+                >
+                  {m.tag}
+                </div>
+                <div className="text-[13px] font-semibold leading-snug">{m.title}</div>
+                <div
+                  className={`text-[11.5px] mt-1 leading-relaxed ${
+                    active ? "text-zinc-300" : "text-zinc-500 dark:text-zinc-400"
+                  }`}
+                >
+                  {m.desc}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Product Brief Form + Dual Reference Image Slots (Product + Model Face) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1">
-          <div className="lg:col-span-7 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Product Brief Form + Dual Reference Image Dropzones */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-1">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-extrabold text-slate-800 dark:text-white mb-1">
-                  1. ชื่อสินค้า / หัวข้อคลิปไวรัล *
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  ชื่อสินค้า / หัวข้อคลิปไวรัล <span className="text-amber-600 dark:text-amber-400">*</span>
                 </label>
                 <input
                   type="text"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
-                  placeholder="เช่น เซรั่มกันแดดหน้าฉ่ำ, รอกตกปลา PP Fishing, ข้าวกล่องคลีน..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-sm text-slate-950 dark:text-white font-medium"
+                  placeholder="เช่น เซรั่มกันแดดหน้าฉ่ำ, รอกตกปลา, ข้าวกล่องคลีน..."
+                  className="w-full px-3.5 py-2.5 rounded-lg text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-extrabold text-slate-800 dark:text-white mb-1">
-                  2. ป้ายราคา / โปรโมชัน FOMO กระตุ้นยอดซื้อ
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  ป้ายราคา / โปรโมชันกระตุ้นยอดซื้อ
                 </label>
                 <input
                   type="text"
                   value={priceBadge}
                   onChange={(e) => setPriceBadge(e.target.value)}
                   placeholder="เช่น ซื้อ 1 แถม 1 (199.-) ส่งฟรีวันนี้"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-sm text-slate-950 dark:text-white font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-800 dark:text-white mb-1">
-                3. จุดขายเด่น / ปัญหาของลูกค้าที่สินค้านี้ช่วยแก้
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                จุดขายเด่น / ปัญหาของลูกค้าที่สินค้านี้ช่วยแก้
               </label>
               <input
                 type="text"
                 value={sellingPoints}
                 onChange={(e) => setSellingPoints(e.target.value)}
                 placeholder="เช่น กันน้ำกันเหงื่อ ไม่วอก, ตีไกลไม่ฟู่, ฟรีดาวน์ 0 บาท..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-sm text-slate-950 dark:text-white font-medium"
+                className="w-full px-3.5 py-2.5 rounded-lg text-sm"
               />
             </div>
 
-            {/* Shot Count (4 to 50 shots) + Single Polite Particle Rule (ครับ OR ค่ะ) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-extrabold text-slate-700 dark:text-slate-200 mb-1">
-                  จำนวนช็อต (สูงสุด 50 ช็อต)
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  จำนวนช็อต
                 </label>
                 <select
                   value={sceneCount}
                   onChange={(e) => setSceneCount(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-xs font-extrabold text-slate-950 dark:text-white"
+                  className="w-full h-10 px-3 rounded-lg text-xs font-semibold"
                 >
                   <option value={4}>4 ช็อต (12 วิ กระชับ)</option>
-                  <option value={5}>5 ช็อต (15 วิ มาตรฐานปักตะกร้า)</option>
+                  <option value={5}>5 ช็อต (15 วิ มาตรฐาน)</option>
                   <option value={6}>6 ช็อต (18 วิ รีวิวครบ)</option>
-                  <option value={8}>8 ช็อต (24 วิ ละครสั้น/สาธิต)</option>
+                  <option value={8}>8 ช็อต (24 วิ สาธิต)</option>
                   <option value={10}>10 ช็อต (30 วิ จัดเต็ม)</option>
-                  <option value={12}>12 ช็อต (36 วิ มินิซีรีส์ขายของ)</option>
-                  <option value={16}>16 ช็อต (48 วิ รีวิวเจาะลึก)</option>
-                  <option value={20}>20 ช็อต (60 วิ 1 นาทีเต็ม)</option>
+                  <option value={12}>12 ช็อต (36 วิ มินิซีรีส์)</option>
+                  <option value={16}>16 ช็อต (48 วิ เจาะลึก)</option>
+                  <option value={20}>20 ช็อต (60 วิ 1 นาที)</option>
                   <option value={30}>30 ช็อต (90 วิ สตอรี่บอร์ดใหญ่)</option>
-                  <option value={50}>50 ช็อต (Full Production 50 Shots)</option>
+                  <option value={50}>50 ช็อต (Full Production)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-extrabold text-slate-700 dark:text-slate-200 mb-1">
-                  คำลงท้าย (ห้ามปน ครับ/ค่ะ)
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  คำลงท้ายบทพากย์
                 </label>
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/80 dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600">
+                <div className="grid grid-cols-2 gap-1 p-1 h-10 rounded-lg bg-zinc-950/[0.045] dark:bg-white/[0.05] border border-zinc-950/[0.06] dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => handleSwitchPoliteParticle("ครับ")}
-                    className={`py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                    className={`rounded-md text-xs font-medium transition-all cursor-pointer ${
                       politeParticle === "ครับ"
-                        ? "bg-amber-400 text-slate-950 shadow-xs"
-                        : "text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800"
+                        ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
+                        : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                     }`}
                   >
-                    👨 ครับ (ชาย)
+                    ครับ (ชาย)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSwitchPoliteParticle("ค่ะ")}
-                    className={`py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                    className={`rounded-md text-xs font-medium transition-all cursor-pointer ${
                       politeParticle === "ค่ะ"
-                        ? "bg-amber-400 text-slate-950 shadow-xs"
-                        : "text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800"
+                        ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
+                        : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                     }`}
                   >
-                    👩 ค่ะ (หญิง)
+                    ค่ะ (หญิง)
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-extrabold text-slate-700 dark:text-slate-200 mb-1">
-                  สัดส่วนภาพ (Aspect Ratio)
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  สัดส่วนภาพ
                 </label>
                 <select
                   value={aspectRatio}
                   onChange={(e) => setAspectRatio(e.target.value as "9:16" | "4:5" | "16:9")}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0C1018] border border-slate-300 dark:border-slate-600 text-xs font-extrabold text-slate-950 dark:text-white"
+                  className="w-full h-10 px-3 rounded-lg text-xs font-semibold"
                 >
-                  <option value="9:16">📱 9:16 แนวตั้ง (TikTok/Reels)</option>
-                  <option value="4:5">📸 4:5 เซ็ตภาพนิ่ง (IG/FB Feed)</option>
-                  <option value="16:9">🖥️ 16:9 แนวนอน (YouTube)</option>
+                  <option value="9:16">9:16 แนวตั้ง (TikTok/Reels)</option>
+                  <option value="4:5">4:5 เซ็ตภาพนิ่ง (IG/FB)</option>
+                  <option value="16:9">16:9 แนวนอน (YouTube)</option>
                 </select>
               </div>
             </div>
 
-            <div className="pt-1">
+            {/* Single Primary Action CTA */}
+            <div className="pt-1 space-y-1.5">
               <button
                 type="button"
                 disabled={generating}
                 onClick={handleGenerateAffiliateScript}
-                className="w-full min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-cyan-300 hover:from-amber-300 hover:to-cyan-200 text-slate-950 text-sm font-black inline-flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer shadow-md"
+                className="w-full h-11 px-6 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.15)] disabled:opacity-50"
               >
                 {generating ? (
                   <>
@@ -1022,30 +1039,41 @@ export default function AffiliateStudioPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
-                    <span>สร้างสตอรี่บอร์ด {sceneCount} ช็อต + Single Master Prompt ทันที</span>
+                    <Sparkles className="w-4 h-4 text-amber-400 dark:text-amber-600" />
+                    <span>สร้างสตอรี่บอร์ด {sceneCount} ช็อต + Master Prompt</span>
                   </>
                 )}
               </button>
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 text-center">
+                บันทึกอัตโนมัติลงคลัง · แก้ไขรายช็อตได้ทันที · รองรับการเรนเดอร์คลิปในเว็บและส่งต่อ Google Flow
+              </p>
             </div>
           </div>
 
-          {/* 2 Embedded Reference Image Slots: Product Reference + Presenter Face Reference */}
+          {/* 2 Clean Architectural Reference Image Dropzones */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Slot 1: Product Image */}
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-[#171F2E] backdrop-blur-md border border-amber-300/80 dark:border-amber-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-none flex flex-col items-center justify-between text-center gap-2">
-              <div className="text-xs font-extrabold text-slate-900 dark:text-amber-300 flex items-center gap-1.5">
-                <Camera className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span>รูปสินค้าจริง (Product Lock)</span>
+            {/* Slot 1: Product Reference */}
+            <div className="p-4 rounded-xl bg-zinc-50/75 dark:bg-white/[0.03] border border-dashed border-zinc-300/90 dark:border-white/[0.12] hover:border-zinc-400 dark:hover:border-white/25 flex flex-col items-center justify-between text-center gap-3 transition-colors">
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                  <span>รูปสินค้าจริง</span>
+                </div>
+                <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                  Product Lock
+                </div>
               </div>
+
               {productRefImage ? (
-                <div className="space-y-1.5 w-full">
+                <div className="space-y-2 w-full">
                   <img
                     src={productRefImage}
                     alt="Product Reference"
-                    className="w-full h-28 object-contain rounded-lg bg-white dark:bg-[#0C1018] p-1 border border-amber-300 dark:border-slate-700"
+                    className="w-full h-28 object-contain rounded-lg bg-white dark:bg-zinc-950 p-1.5 border border-zinc-200/80 dark:border-white/[0.08]"
                   />
-                  <div className="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate">{productFileName}</div>
+                  <div className="text-[11px] font-medium text-zinc-600 dark:text-zinc-300 truncate">
+                    {productFileName}
+                  </div>
                   <button
                     type="button"
                     onClick={async () => {
@@ -1053,23 +1081,23 @@ export default function AffiliateStudioPage() {
                       setProductFileName("");
                       await deleteEmbeddedFile("aff-product-img");
                     }}
-                    className="text-[11px] font-extrabold text-red-600 dark:text-rose-400 hover:underline cursor-pointer"
+                    className="text-[11px] font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                   >
                     ลบรูปสินค้า
                   </button>
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    อัปโหลดรูปสินค้าจริงเพื่อฝังล็อกรูปทรงและสีสินค้าทุกช็อต
+                  <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    แนบรูปสินค้าจริงเพื่อล็อกรูปทรง สี และบรรจุภัณฑ์ให้ตรงกันทุกช็อต
                   </p>
                   <button
                     type="button"
                     onClick={() => productInputRef.current?.click()}
-                    className="min-h-[38px] w-full px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white dark:bg-[#0C1018] border border-slate-300/90 dark:border-slate-600 text-xs font-extrabold text-slate-900 dark:text-white shadow-2xs dark:shadow-none inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-amber-400"
+                    className="h-9 w-full px-3 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.10] border border-zinc-200/90 dark:border-white/[0.1] text-xs font-medium text-zinc-800 dark:text-zinc-200 shadow-2xs dark:shadow-none inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
                   >
-                    <Upload className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                    <span>เลือกรูปสินค้า</span>
+                    <Upload className="w-3.5 h-3.5 text-zinc-500" />
+                    <span>อัปโหลดรูปสินค้า</span>
                   </button>
                 </>
               )}
@@ -1082,20 +1110,28 @@ export default function AffiliateStudioPage() {
               />
             </div>
 
-            {/* Slot 2: Model / Presenter Face Reference */}
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-[#171F2E] backdrop-blur-md border border-cyan-300/80 dark:border-amber-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-none flex flex-col items-center justify-between text-center gap-2">
-              <div className="text-xs font-extrabold text-slate-900 dark:text-cyan-300 flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>รูปนายแบบ/นางแบบ (Face Lock)</span>
+            {/* Slot 2: Model Face Reference */}
+            <div className="p-4 rounded-xl bg-zinc-50/75 dark:bg-white/[0.03] border border-dashed border-zinc-300/90 dark:border-white/[0.12] hover:border-zinc-400 dark:hover:border-white/25 flex flex-col items-center justify-between text-center gap-3 transition-colors">
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5">
+                  <UserCheck className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                  <span>รูปพรีเซนเตอร์</span>
+                </div>
+                <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                  Face Lock
+                </div>
               </div>
+
               {modelRefImage ? (
-                <div className="space-y-1.5 w-full">
+                <div className="space-y-2 w-full">
                   <img
                     src={modelRefImage}
                     alt="Model Reference"
-                    className="w-full h-28 object-contain rounded-lg bg-white dark:bg-[#0C1018] p-1 border border-cyan-300 dark:border-slate-700"
+                    className="w-full h-28 object-contain rounded-lg bg-white dark:bg-zinc-950 p-1.5 border border-zinc-200/80 dark:border-white/[0.08]"
                   />
-                  <div className="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate">{modelFileName}</div>
+                  <div className="text-[11px] font-medium text-zinc-600 dark:text-zinc-300 truncate">
+                    {modelFileName}
+                  </div>
                   <button
                     type="button"
                     onClick={async () => {
@@ -1103,23 +1139,23 @@ export default function AffiliateStudioPage() {
                       setModelFileName("");
                       await deleteEmbeddedFile("aff-model-img");
                     }}
-                    className="text-[11px] font-extrabold text-red-600 dark:text-rose-400 hover:underline cursor-pointer"
+                    className="text-[11px] font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                   >
-                    ลบรูปนางแบบ
+                    ลบรูปพรีเซนเตอร์
                   </button>
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    อัปโหลดรูปใบหน้านักรีวิวเพื่อล็อกคนเดิมถือสินค้าครบทุกช็อต
+                  <p className="text-[11.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    แนบรูปใบหน้านายแบบ/นางแบบเพื่อล็อกคนเดิมถือสินค้าครบทุกช็อต
                   </p>
                   <button
                     type="button"
                     onClick={() => modelInputRef.current?.click()}
-                    className="min-h-[38px] w-full px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white dark:bg-[#0C1018] border border-slate-300/90 dark:border-slate-600 text-xs font-extrabold text-slate-900 dark:text-white shadow-2xs dark:shadow-none inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-cyan-400"
+                    className="h-9 w-full px-3 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.10] border border-zinc-200/90 dark:border-white/[0.1] text-xs font-medium text-zinc-800 dark:text-zinc-200 shadow-2xs dark:shadow-none inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
                   >
-                    <Upload className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                    <span>เลือกรูปนางแบบ</span>
+                    <Upload className="w-3.5 h-3.5 text-zinc-500" />
+                    <span>อัปโหลดรูปใบหน้า</span>
                   </button>
                 </>
               )}
@@ -1137,19 +1173,19 @@ export default function AffiliateStudioPage() {
 
       {/* Active Affiliate Storyboard, 1-Click Single Master Prompt & Real File Save */}
       {payload && (
-        <section className="space-y-4 animate-fade-in-up">
+        <section className="space-y-5 animate-fade-in-up">
           <DepartmentHandoffBar currentDeptId="affiliate" payload={payload} />
 
-          {/* 1-Click Single Master Prompt Box (Dynamically Synced with Individual Shot Edits) */}
-          <div className="pk-glass-surface rounded-2xl bg-white dark:bg-[#141C2B] text-slate-900 dark:text-white border-2 border-amber-400 dark:border-amber-400/70 p-4 sm:p-5 space-y-3 shadow-md">
+          {/* 1-Click Single Master Prompt Box */}
+          <div className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 border border-zinc-950/[0.065] dark:border-white/[0.08] p-5 sm:p-6 space-y-3.5">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">
+                <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                   <Layers className="w-3.5 h-3.5" />
-                  <span>1-CLICK SINGLE MASTER PROMPT · ซิงค์ข้อมูลทุกช็อตแบบเรียลไทม์</span>
+                  <span>Single Master Prompt · Real-Time Sync</span>
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-1">
-                  พรอมต์รวมชุดเดียวครบทั้ง {payload.scenes.length} ช็อต (แก้ไขช็อตด้านล่างปุ๊บ กล่องนี้เปลี่ยนตามทันที!)
+                <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white mt-0.5">
+                  พรอมต์รวมชุดเดียวครบทั้ง {payload.scenes.length} ช็อต (แก้ไขรายช็อตด้านล่าง กล่องนี้ซิงค์ตามอัตโนมัติ)
                 </h3>
               </div>
 
@@ -1159,49 +1195,49 @@ export default function AffiliateStudioPage() {
                   onClick={() => {
                     navigator.clipboard.writeText(singleMasterPrompt);
                     setCopiedKey("master-all");
-                    showToast(`คัดลอก Single Master Prompt ครบทั้ง ${payload.scenes.length} ช็อตแล้ว!`, "success");
+                    showToast(`คัดลอก Single Master Prompt ครบ ${payload.scenes.length} ช็อตแล้ว`, "success");
                     setTimeout(() => setCopiedKey(null), 2000);
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="h-9 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
                 >
-                  {copiedKey === "master-all" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>📋 คัดลอก Single Master Prompt ({payload.scenes.length} ช็อต)</span>
+                  {copiedKey === "master-all" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>คัดลอก Master Prompt ({payload.scenes.length} ช็อต)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleExportProjectFile("txt")}
-                  className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-[#0C1018] dark:hover:bg-slate-800 border border-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 px-3 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.10] border border-zinc-200/90 dark:border-white/[0.1] text-zinc-800 dark:text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-amber-400" />
-                  <span>บันทึกไฟล์ .TXT</span>
+                  <Download className="w-3.5 h-3.5 text-zinc-500" />
+                  <span>.TXT</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleExportProjectFile("json")}
-                  className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-[#1C263B] dark:hover:bg-[#25324D] text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 px-3 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.10] border border-zinc-200/90 dark:border-white/[0.1] text-zinc-800 dark:text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>บันทึกไฟล์ .JSON</span>
+                  <Download className="w-3.5 h-3.5 text-zinc-500" />
+                  <span>.JSON</span>
                 </button>
               </div>
             </div>
 
             <textarea
               readOnly
-              rows={5}
+              rows={4}
               value={singleMasterPrompt}
-              className="w-full p-3 rounded-xl bg-white dark:bg-[#0B0F17] border border-amber-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-slate-100 leading-relaxed"
+              className="w-full p-3.5 rounded-xl text-xs font-mono leading-relaxed"
             />
           </div>
 
           {/* Individual Shot Cards Grid */}
-          <div className="rounded-2xl bg-white dark:bg-[#111622] border border-slate-200/90 dark:border-slate-700/90 p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <div className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-zinc-950/[0.06] dark:border-white/[0.07] pb-4">
               <div>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800">
-                  CINEBOARD 4.0 STORYBOARD · {payload.scenes.length} SHOTS · {aspectRatio} · คำลงท้าย &ldquo;{politeParticle}&rdquo;
+                <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-zinc-400">
+                  Storyboard · {payload.scenes.length} Shots · {aspectRatio} · ลงท้าย &ldquo;{politeParticle}&rdquo;
                 </span>
-                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+                <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-white mt-0.5">
                   {payload.title}
                 </h2>
               </div>
@@ -1209,103 +1245,99 @@ export default function AffiliateStudioPage() {
                 href="https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start"
+                className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 self-start transition-all"
               >
-                <span>🚀 เปิด ShopClip & AdMaster Flow Tool</span>
+                <span>เปิด ShopClip Flow Tool</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {payload.scenes.map((scene) => (
                 <div
                   key={scene.sceneNumber}
-                  className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 p-3.5 flex flex-col justify-between gap-3"
+                  className="rounded-xl border border-zinc-950/[0.07] dark:border-white/[0.08] bg-zinc-50/65 dark:bg-white/[0.025] p-4 flex flex-col justify-between gap-3.5"
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="px-2 py-0.5 rounded text-white font-mono text-[11px] font-bold"
-                        style={{ backgroundColor: "#F71C25" }}
-                      >
+                      <span className="px-2 py-0.5 rounded-md bg-zinc-900 text-white dark:bg-white/[0.12] dark:text-zinc-100 font-mono text-[10.5px] font-semibold">
                         SHOT {String(scene.sceneNumber).padStart(2, "0")} / {String(payload.scenes.length).padStart(2, "0")}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-500">
+                      <span className="text-[10.5px] font-mono text-zinc-400">
                         {scene.timecode || `${scene.durationSec}s`}
                       </span>
                     </div>
+
                     <input
                       type="text"
                       value={scene.title}
                       onChange={(e) => handleUpdateScene(scene.sceneNumber, "title", e.target.value)}
-                      className="w-full px-2 py-1 rounded bg-transparent border border-transparent hover:border-slate-300 focus:border-orange-500 focus:bg-white dark:focus:bg-zinc-900 text-xs font-extrabold text-slate-900 dark:text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold"
                     />
 
                     {scene.imageUrl && (
-                      <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-700 bg-black aspect-video">
+                      <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-white/[0.08] bg-black aspect-video">
                         <img src={scene.imageUrl} alt={scene.title} className="w-full h-full object-cover" />
                       </div>
                     )}
 
-                    {/* On-Screen Promo Badge */}
                     <div>
-                      <label className="block text-[10px] font-bold text-orange-700 dark:text-orange-300 mb-0.5">
-                        🏷️ ป้ายข้อความบนจอ (On-Screen Badge):
+                      <label className="block text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        ข้อความป๊อปอัพบนจอ (On-Screen Badge)
                       </label>
                       <input
                         type="text"
                         value={scene.onScreenText}
                         onChange={(e) => handleUpdateScene(scene.sceneNumber, "onScreenText", e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-orange-200 dark:border-zinc-700 text-xs font-bold text-slate-900 dark:text-white"
+                        className="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium"
                       />
                     </div>
 
-                    {/* Thai Voiceover */}
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-600 dark:text-zinc-400 mb-0.5">
-                        🔊 บทพากย์ขายของภาษาไทย (ล็อกลงท้าย &ldquo;{politeParticle}&rdquo;):
+                      <label className="block text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        บทพากย์ภาษาไทย ({politeParticle})
                       </label>
                       <textarea
                         rows={2}
                         value={scene.voiceoverThai}
                         onChange={(e) => handleUpdateScene(scene.sceneNumber, "voiceoverThai", e.target.value)}
-                        className="w-full p-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-xs text-slate-900 dark:text-white"
+                        className="w-full p-2.5 rounded-lg text-xs"
                       />
                     </div>
 
                     {scene.audioUrl && <audio controls src={scene.audioUrl} className="w-full h-8" />}
 
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 dark:text-zinc-400 mb-0.5">
-                        🎨 Visual Prompt (EN - ล็อกสินค้า 100%):
+                      <label className="block text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        Visual Prompt (EN)
                       </label>
                       <textarea
                         rows={2}
                         value={scene.visualPromptEn}
                         onChange={(e) => handleUpdateScene(scene.sceneNumber, "visualPromptEn", e.target.value)}
-                        className="w-full p-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-mono text-slate-700 dark:text-zinc-300"
+                        className="w-full p-2.5 rounded-lg text-[11px] font-mono"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
-                    <div className="flex items-center gap-1">
+                  <div className="flex items-center justify-between gap-1.5 pt-3 border-t border-zinc-950/[0.06] dark:border-white/[0.06]">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={imgBusyScene === scene.sceneNumber}
                         onClick={() => handleGenImage(scene)}
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.10] border border-zinc-200/90 dark:border-white/[0.1] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <ImageIcon className="w-3.5 h-3.5 text-orange-600" />
+                        <ImageIcon className="w-3.5 h-3.5 text-zinc-500" />
                         <span>{imgBusyScene === scene.sceneNumber ? "กำลังวาด..." : "เจนภาพ"}</span>
                       </button>
                       <button
                         type="button"
                         disabled={ttsBusyScene === scene.sceneNumber}
                         onClick={() => handleGenVoice(scene)}
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.10] border border-zinc-200/90 dark:border-white/[0.1] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Volume2 className="w-3.5 h-3.5 text-blue-600" />
+                        <Volume2 className="w-3.5 h-3.5 text-zinc-500" />
                         <span>{ttsBusyScene === scene.sceneNumber ? "รอ..." : "พากย์"}</span>
                       </button>
                     </div>
@@ -1314,11 +1346,10 @@ export default function AffiliateStudioPage() {
                       onClick={() => {
                         navigator.clipboard.writeText(scene.visualPromptEn);
                         setCopiedKey(`shot-${scene.sceneNumber}`);
-                        showToast(`ก๊อป Prompt ช็อต ${scene.sceneNumber} แล้ว!`, "success");
+                        showToast(`ก๊อป Prompt ช็อต ${scene.sceneNumber} แล้ว`, "success");
                         setTimeout(() => setCopiedKey(null), 1800);
                       }}
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                      style={{ backgroundColor: "#F71C25" }}
+                      className="h-8 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === `shot-${scene.sceneNumber}` ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                       <span>ก๊อปช็อตนี้</span>
@@ -1331,31 +1362,31 @@ export default function AffiliateStudioPage() {
         </section>
       )}
 
-      {/* Built-in Prompt Vault (Starter Pack) */}
-      <section className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-5 space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      {/* Built-in Prompt Templates Vault */}
+      <section className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-orange-600" />
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              คลังสูตรลับขายดี & สูตร Viral สำเร็จรูป (กดเลือกเพื่อโหลดทั้งสตอรี่บอร์ดในคลิกเดียว)
+            <BookOpen className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
+              คลังสูตรสตอรี่บอร์ดขายดีสำเร็จรูป
             </h2>
           </div>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-zinc-950/[0.04] dark:bg-white/[0.04]">
             {[
               { id: "all", label: "ทั้งหมด" },
-              { id: "skincare", label: "✨ สกินแคร์" },
-              { id: "food", label: "🍛 อาหารคลีน/ของกิน" },
-              { id: "auto", label: "🚗 รถยนต์" },
-              { id: "gadgets", label: "🎣 ตกปลา/อุปกรณ์" }
+              { id: "skincare", label: "สกินแคร์" },
+              { id: "food", label: "อาหาร/เครื่องดื่ม" },
+              { id: "auto", label: "รถยนต์" },
+              { id: "gadgets", label: "อุปกรณ์เสริม" }
             ].map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedVaultCategory(cat.id)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-[11.5px] font-medium transition-all cursor-pointer ${
                   selectedVaultCategory === cat.id
-                    ? "bg-orange-600 text-white"
-                    : "bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200"
+                    ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
+                    : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
                 {cat.label}
@@ -1364,34 +1395,34 @@ export default function AffiliateStudioPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {filteredTemplates.map((tpl) => (
             <div
               key={tpl.id}
-              className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 flex flex-col justify-between gap-3 hover:border-orange-400 transition-all"
+              className="p-4 rounded-xl bg-zinc-50/70 dark:bg-white/[0.03] border border-zinc-950/[0.065] dark:border-white/[0.08] hover:border-zinc-950/20 dark:hover:border-white/20 flex flex-col justify-between gap-3.5 transition-all"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300">
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-zinc-950/[0.05] dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-300">
                     {tpl.categoryLabel}
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">
-                    {tpl.scenes.length} ช็อตครบชุด
+                  <span className="text-[10px] font-mono text-zinc-400">
+                    {tpl.scenes.length} ช็อต
                   </span>
                 </div>
-                <h3 className="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-white leading-snug">
                   {tpl.title}
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-2">
-                  ⚡ Hook: &ldquo;{tpl.hookThai}&rdquo;
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                  &ldquo;{tpl.hookThai}&rdquo;
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleLoadVaultTemplate(tpl)}
-                className="min-h-[36px] w-full px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-orange-600 dark:bg-zinc-700 dark:hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 w-full px-3 rounded-lg bg-white hover:bg-zinc-900 hover:text-white dark:bg-white/[0.06] dark:hover:bg-white dark:hover:text-zinc-950 border border-zinc-200/90 dark:border-white/[0.1] text-zinc-800 dark:text-zinc-200 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
-                <span>ใช้สูตรนี้ทันที ({tpl.scenes.length} ช็อต)</span>
+                <span>โหลดสูตรนี้</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

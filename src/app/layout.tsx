@@ -29,42 +29,42 @@ export default function RootLayout({
         <link rel="alternate icon" href="/favicon-32x32.png" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#080B11" />
+        <meta name="theme-color" content="#09090B" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="PK Studio" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#F4F7FC] dark:bg-[#080B11] text-[#0F172A] dark:text-[#F8FAFC] min-h-[100dvh] antialiased flex selection:bg-amber-400/30 selection:text-slate-900 dark:selection:text-amber-100 transition-colors">
+      <body className="bg-[#F6F7F9] dark:bg-[#09090B] text-[#09090B] dark:text-[#FAFAFA] min-h-[100dvh] antialiased flex selection:bg-zinc-900/15 selection:text-zinc-950 dark:selection:bg-amber-400/25 dark:selection:text-amber-100 transition-colors duration-200">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amber-400 focus:text-slate-950 focus:text-xs focus:font-extrabold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-zinc-900 focus:text-white dark:focus:bg-white dark:focus:text-zinc-950 focus:text-xs focus:font-semibold"
         >
           ข้ามไปยังเนื้อหาหลัก
         </a>
         <BrandProvider>
           <ToastProvider>
             <HubProvider>
-              {/* Workspace Sidebar */}
+              {/* Sleek Architectural Sidebar (Docked from 768px md+ upward; Drawer on <768px phones) */}
               <WorkspaceSidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
-              {/* Main Content Area */}
-              <div className="flex-1 flex flex-col min-w-0 lg:pl-72">
+              {/* Main Studio Canvas */}
+              <div className="flex-1 flex flex-col min-w-0 md:pl-64">
                 <WorkspaceHeader onOpenMobile={() => setMobileOpen(true)} />
                 <main
                   id="main-content"
-                  className="flex-1 px-3.5 py-4 sm:p-6 lg:p-7 max-w-7xl w-full mx-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-12"
+                  className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-6xl w-full mx-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-14"
                 >
                   {children}
                 </main>
               </div>
 
-              {/* Mobile Bottom Navigation */}
+              {/* Mobile Phone Bottom Dock (Strictly <768px phones so desktop split-windows stay clean) */}
               <WorkspaceBottomNav />
             </HubProvider>
           </ToastProvider>

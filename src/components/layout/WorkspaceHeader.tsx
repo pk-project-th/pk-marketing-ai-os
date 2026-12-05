@@ -5,25 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu,
-  Sparkles,
-  Subtitles,
-  Download,
-  Film,
-  Music,
-  ShoppingBag,
-  Video,
-  Wand2,
+  Cloud,
   Sun,
   Moon,
-  Cloud,
-  FolderOpen,
-  Trash2,
-  X,
-  CheckCircle2,
-  ArrowRight,
   ExternalLink,
+  Trash2,
+  FolderOpen,
+  X,
   Smartphone,
-  Copy
+  Copy,
+  Search,
+  ChevronRight,
+  Layers
 } from "lucide-react";
 import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -35,22 +28,23 @@ interface WorkspaceHeaderProps {
   onOpenMobile?: () => void;
 }
 
-const STUDIO_QUICK_TABS = [
-  { id: "overview", label: "🏠 แดชบอร์ดรวม", href: "/", icon: Sparkles },
-  { id: "brain", label: "🧠 คิดคอนเทนต์", href: "/brain", icon: Sparkles },
-  { id: "affiliate", label: "🛒 ShopClip ปักตะกร้า", href: "/affiliate", icon: ShoppingBag },
-  { id: "short-film", label: "🎬 CineSeries หนังสั้น", href: "/short-film", icon: Film },
-  { id: "mv-studio", label: "🎵 BeatVerse ทำ MV", href: "/mv-studio", icon: Music },
-  { id: "commercial", label: "📺 AdMaster โฆษณา", href: "/commercial", icon: Video },
-  { id: "subtitles", label: "🧰 AutoCut ทำซับ", href: "/subtitles", icon: Subtitles },
-  { id: "downloader", label: "🧰 MediaFetch โหลดคลิป", href: "/downloader", icon: Download },
-  { id: "publisher", label: "📲 โพสต์โซเชียล (MCP)", href: "/publisher", icon: Wand2 }
-];
+const ROUTE_TITLES: Record<string, { section: string; title: string }> = {
+  "/": { section: "Workspace", title: "ภาพรวมสตูดิโอ" },
+  "/brain": { section: "Workspace", title: "สมองกลคิดบท AI (PK Brain)" },
+  "/affiliate": { section: "Studios", title: "ShopClip · คลิปขายของ & ปักตะกร้า" },
+  "/short-film": { section: "Studios", title: "CineSeries · หนังสั้น & ซีรีส์" },
+  "/mv-studio": { section: "Studios", title: "BeatVerse · สร้าง MV เพลง" },
+  "/commercial": { section: "Studios", title: "AdMaster · โฆษณาแบรนด์พรีเมียม" },
+  "/skills-hub": { section: "Studios", title: "Director Skills · สกิลผู้กำกับ" },
+  "/subtitles": { section: "Tools", title: "AutoCut & Sub · ตัดเงียบ & ซับไทย" },
+  "/downloader": { section: "Tools", title: "MediaFetch · โหลดคลิป & แปลงไฟล์" },
+  "/publisher": { section: "Tools", title: "Social AutoPilot · โพสต์อัตโนมัติ (MCP)" },
+  "/settings": { section: "System", title: "ตั้งค่าระบบ & API Keys" }
+};
 
 export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }) => {
   const pathname = usePathname();
   const {
-    activeHandoff,
     vaultProjects,
     loadFromVault,
     deleteFromVault,
@@ -66,15 +60,22 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [iphoneModalOpen, setIphoneModalOpen] = useState(false);
-  const [lanUrl, setLanUrl] = useState("http://192.168.1.83:3000");
   const [flowMenuOpen, setFlowMenuOpen] = useState(false);
+  const [lanUrl, setLanUrl] = useState<string>("http://localhost:3000");
   const [syncBusy, setSyncBusy] = useState(false);
+
+  const currentMeta = ROUTE_TITLES[pathname] || {
+    section: "PK Studio",
+    title: "สตูดิโอทำงาน"
+  };
 
   useEffect(() => {
     fetch("/api/system/network")
       .then((r) => r.json())
-      .then((d) => {
-        if (d?.lanUrl) setLanUrl(d.lanUrl);
+      .then((data) => {
+        if (data?.primaryMobileUrl) {
+          setLanUrl(data.primaryMobileUrl);
+        }
       })
       .catch(() => {});
   }, []);
@@ -92,133 +93,159 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-white/68 dark:bg-[#090C13]/92 backdrop-blur-2xl backdrop-saturate-180 border-b border-white/90 dark:border-slate-800 shadow-[0_6px_26px_-8px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(203,213,225,0.65)] dark:shadow-none pt-[env(safe-area-inset-top)] transition-colors">
-        <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-2">
-          {/* Left: Mobile Menu + PK Studio Mobile Logo + Scrollable Quick Studio Switcher */}
-          <div className="flex items-center gap-2 min-w-0 flex-1">
+      <header className="sticky top-0 z-30 w-full bg-white/74 dark:bg-[#09090B]/84 backdrop-blur-2xl backdrop-saturate-150 border-b border-zinc-950/[0.06] dark:border-white/[0.07] pt-[env(safe-area-inset-top)] transition-colors duration-200">
+        <div className="h-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto flex items-center justify-between gap-3">
+          {/* Left: Mobile Menu + Breadcrumb Navigation */}
+          <div className="flex items-center gap-2.5 min-w-0">
             {onOpenMobile && (
               <button
                 type="button"
                 onClick={onOpenMobile}
-                className="lg:hidden w-10 h-10 flex items-center justify-center text-slate-900 dark:text-white rounded-xl bg-white/80 dark:bg-slate-800 border border-white dark:border-slate-700 shadow-2xs shrink-0 cursor-pointer"
+                className="md:hidden w-9 h-9 flex items-center justify-center text-zinc-700 dark:text-zinc-200 rounded-lg bg-white/80 dark:bg-white/[0.06] border border-zinc-950/[0.08] dark:border-white/[0.08] shrink-0 cursor-pointer active:scale-[0.97]"
                 aria-label="เปิดเมนู"
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-4 h-4" />
               </button>
             )}
 
-            <Link href="/" className="lg:hidden flex items-center gap-1.5 shrink-0 pr-1">
-              <PKStudioLogo size={32} />
+            <Link href="/" className="md:hidden flex items-center shrink-0">
+              <PKStudioLogo size={28} />
             </Link>
 
-            {/* Quick Studio Switcher Bar */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
-              {STUDIO_QUICK_TABS.map((tab) => {
-                const isActive = pathname === tab.href;
-                return (
-                  <Link
-                    key={tab.id}
-                    href={tab.href}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all shrink-0 ${
-                      isActive
-                        ? "bg-amber-400 text-slate-950 shadow-sm"
-                        : "text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white"
-                    }`}
-                  >
-                    {tab.label}
-                  </Link>
-                );
-              })}
-            </div>
+            <nav aria-label="ตำแหน่งหน้าปัจจุบัน" className="flex items-center gap-1.5 min-w-0 text-[13px]">
+              <span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 font-medium">
+                {currentMeta.section}
+              </span>
+              <ChevronRight className="hidden sm:inline w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 shrink-0" />
+              <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                {currentMeta.title}
+              </span>
+            </nav>
           </div>
 
-          {/* Right: iPhone 17 Connect, Project Vault, Theme Toggle, Google Flow */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right: Quiet Unified Frosted Glass Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Quick Command Search (Cmd+K) */}
+            <button
+              type="button"
+              onClick={() => setCommandBarOpen(true)}
+              className="hidden lg:inline-flex h-8 items-center gap-2 px-2.5 rounded-lg bg-zinc-950/[0.04] hover:bg-zinc-950/[0.07] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] border border-zinc-950/[0.06] dark:border-white/[0.07] text-zinc-500 dark:text-zinc-400 text-xs cursor-pointer transition-all"
+              title="ค้นหาเมนูและสั่งงานด่วน (Ctrl+K)"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>ค้นหา...</span>
+              <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border border-zinc-950/[0.06] dark:border-white/[0.08]">
+                ⌘K
+              </kbd>
+            </button>
+
+            {/* iPhone 17 QR Connect */}
             <button
               type="button"
               onClick={() => setIphoneModalOpen(true)}
-              className="h-9 px-2.5 sm:px-3 rounded-xl bg-white/75 hover:bg-white dark:bg-cyan-950/60 border border-cyan-200/80 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300 shadow-2xs dark:shadow-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              title="สแกน QR Code เปิดบน iPhone 17 & ติดตั้งแอปลงจอมือถือ"
+              className="h-8 px-2.5 rounded-lg bg-white/80 hover:bg-white dark:bg-white/[0.05] dark:hover:bg-white/[0.09] border border-zinc-950/[0.08] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-200 shadow-2xs dark:shadow-none text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+              title="สแกน QR Code เปิดบน iPhone 17"
             >
-              <Smartphone className="w-3.5 h-3.5 shrink-0" />
+              <Smartphone className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
               <span className="hidden sm:inline">iPhone 17</span>
             </button>
 
+            {/* Project Vault */}
             <button
               type="button"
               onClick={() => setVaultModalOpen(true)}
-              className="h-9 px-3 rounded-xl bg-white/75 hover:bg-white dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 shadow-2xs dark:shadow-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg bg-white/80 hover:bg-white dark:bg-white/[0.05] dark:hover:bg-white/[0.09] border border-zinc-950/[0.08] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-200 shadow-2xs dark:shadow-none text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
               title="คลังโปรเจกต์ที่บันทึกไว้ & ซิงค์ข้ามเครื่อง"
             >
-              <Cloud className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">คลังงาน ({vaultProjects.length})</span>
-              <span className="sm:hidden">{vaultProjects.length}</span>
+              <Cloud className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
+              <span className="hidden sm:inline">คลังงาน</span>
+              <span className="text-[11px] font-mono px-1.5 py-0.2 rounded bg-zinc-950/[0.06] dark:bg-white/[0.10] text-zinc-700 dark:text-zinc-200">
+                {vaultProjects.length}
+              </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setDarkMode(!darkMode)}
-              className="h-9 px-2.5 sm:px-3 rounded-xl bg-white/85 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-amber-300/80 dark:border-slate-700 text-slate-900 dark:text-amber-300 shadow-2xs dark:shadow-none text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all"
-              title="สลับโหมดสว่าง Crystal Glass / โหมดมืด Obsidian"
+            {/* Segmented Light Glass / Dark Obsidian Switcher */}
+            <div
+              role="group"
+              aria-label="สลับโหมดสีหน้าจอ"
+              className="h-8 p-0.5 rounded-lg bg-zinc-950/[0.055] dark:bg-white/[0.06] border border-zinc-950/[0.06] dark:border-white/[0.08] inline-flex items-center"
             >
-              {darkMode ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span className="hidden xl:inline">Glass ขาว</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span className="hidden xl:inline">Obsidian ดำ</span>
-                </>
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => setDarkMode(false)}
+                className={`h-7 px-2 rounded-md text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-all ${
+                  !darkMode
+                    ? "bg-white text-zinc-950 shadow-2xs font-semibold"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+                title="โหมดสว่าง Liquid Glass"
+              >
+                <Sun className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">สว่าง</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDarkMode(true)}
+                className={`h-7 px-2 rounded-md text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-all ${
+                  darkMode
+                    ? "bg-zinc-900 text-white shadow-2xs font-semibold border border-white/[0.1]"
+                    : "text-zinc-500 hover:text-zinc-900"
+                }`}
+                title="โหมดมืด Obsidian"
+              >
+                <Moon className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">มืด</span>
+              </button>
+            </div>
 
+            {/* Verified Flow Tools Launcher */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setFlowMenuOpen((prev) => !prev)}
-                className="hidden md:inline-flex h-9 items-center gap-1.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer shadow-2xs"
+                className="hidden sm:inline-flex h-8 items-center gap-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold cursor-pointer shadow-2xs active:scale-[0.98] transition-all"
               >
-                <span>⚡ 3 Flow Tools ของคุณ ▾</span>
+                <Layers className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+                <span>Flow Tools</span>
               </button>
+
               {flowMenuOpen && (
                 <div
                   onMouseLeave={() => setFlowMenuOpen(false)}
-                  className="absolute right-0 mt-2 w-72 rounded-2xl bg-white/90 dark:bg-slate-900 backdrop-blur-2xl text-slate-900 dark:text-white border border-white dark:border-slate-700 shadow-2xl p-2 z-50 space-y-1"
+                  className="absolute right-0 mt-2 w-72 rounded-xl bg-white/95 dark:bg-[#141418]/95 backdrop-blur-2xl text-zinc-900 dark:text-zinc-100 border border-zinc-950/[0.08] dark:border-white/[0.10] shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] p-1.5 z-50 space-y-0.5"
                 >
-                  <div className="px-2.5 py-1 text-[10px] font-mono font-bold text-amber-700 dark:text-amber-300 uppercase">
-                    เปิดเครื่องมือ Google Flow ของคุณโดยตรง
+                  <div className="px-2.5 py-1.5 text-[10.5px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                    Google Flow Tools ของคุณ
                   </div>
                   <a
                     href="https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setFlowMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-500/15 dark:hover:bg-emerald-600/25 text-xs font-bold text-emerald-800 dark:text-emerald-300"
+                    className="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
-                    <span>📺 AdMaster & ShopClip (โฆษณา/ขายของ)</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>AdMaster & ShopClip (ขายของ/โฆษณา)</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   </a>
                   <a
                     href="https://flow.google.com/shared/tool/3cbb96ad-8d63-405b-96c4-3d40040f8a8a"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setFlowMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-amber-500/15 dark:hover:bg-amber-500/25 text-xs font-bold text-amber-800 dark:text-amber-300"
+                    className="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
-                    <span>🎬 CineSeries Studio (หนังสั้นหลาย EP)</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>CineSeries Studio (หนังสั้นหลาย EP)</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   </a>
                   <a
                     href="https://flow.google.com/shared/tool/d6ef1022-b025-462c-98ef-9ee102fa4fb7"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setFlowMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-purple-500/15 dark:hover:bg-purple-500/25 text-xs font-bold text-purple-800 dark:text-purple-300"
+                    className="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
-                    <span>🎵 BeatVerse Studio (ทำ MV เพลง)</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>BeatVerse Studio (ทำ MV เพลง)</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   </a>
                 </div>
               )}
@@ -232,45 +259,45 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
       {/* Universal Project Vault & Cloud Sync Modal */}
       {vaultModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-zinc-950/40 dark:bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in-up"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                  <Cloud className="w-5 h-5" />
+          <div className="bg-white/95 dark:bg-[#141418] backdrop-blur-2xl border border-zinc-950/[0.08] dark:border-white/[0.10] rounded-2xl max-w-2xl w-full max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-zinc-950/[0.06] dark:border-white/[0.08] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-zinc-950/[0.05] dark:bg-white/[0.06] text-zinc-800 dark:text-zinc-200 flex items-center justify-center">
+                  <Cloud className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                    คลังโปรเจกต์ที่ฝังไว้ในระบบ & ซิงค์ข้ามเครื่อง (คอม ⇄ iPhone)
+                  <h2 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white">
+                    คลังโปรเจกต์ & ซิงค์ข้ามอุปกรณ์ (คอม ⇄ iPhone)
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
-                    งานและไฟล์ที่อัปโหลดถูกฝังในเบราว์เซอร์อัตโนมัติ (IndexedDB) สลับหน้าหรือรีเฟรชไม่หาย
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    ข้อมูลและไฟล์ถูกฝังไว้ในเบราว์เซอร์อัตโนมัติ (IndexedDB) รีเฟรชหรือสลับหน้าไม่หาย
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setVaultModalOpen(false)}
-                className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center"
+                className="w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-4 sm:p-5 overflow-y-auto space-y-5 custom-scrollbar">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/70 border border-slate-200 dark:border-zinc-700 space-y-3">
-                <label className="block text-xs font-bold text-slate-800 dark:text-zinc-200">
-                  รหัสซิงค์ข้ามอุปกรณ์ (ตั้งชื่อเดียวกันทั้งในคอมและ iPhone):
+              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] space-y-3">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  รหัสซิงค์ข้ามอุปกรณ์ (ใช้ชื่อเดียวกันทั้งในคอมและ iPhone):
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={syncCode}
                     onChange={(e) => setSyncCode(e.target.value)}
-                    className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-sm font-mono font-bold"
+                    className="flex-1 px-3.5 py-2 rounded-lg text-sm font-mono font-semibold"
                   />
                   <button
                     type="button"
@@ -281,9 +308,9 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                       setSyncBusy(false);
                       showToast(r.message, r.success ? "success" : "info");
                     }}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer"
                   >
-                    ☁️ ส่งงานขึ้น Cloud
+                    ส่งงานขึ้น Cloud
                   </button>
                   <button
                     type="button"
@@ -294,39 +321,39 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                       setSyncBusy(false);
                       showToast(r.message, r.success ? "success" : "info");
                     }}
-                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.08] text-zinc-800 dark:text-white border border-zinc-200 dark:border-white/[0.1] text-xs font-semibold cursor-pointer"
                   >
-                    📲 ดึงงานลงเครื่องนี้
+                    ดึงงานลงเครื่องนี้
                   </button>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  รายการโปรเจกต์ที่บันทึกไว้ ({vaultProjects.length})
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  โปรเจกต์ที่บันทึกไว้ ({vaultProjects.length})
                 </h3>
                 {vaultProjects.length === 0 ? (
-                  <div className="p-6 text-center rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 text-xs text-slate-500">
-                    ยังไม่มีโปรเจกต์ที่บันทึกไว้ — เมื่อคุณเริ่มทำงานในแอพใดก็ตาม ระบบจะบันทึกให้อัตโนมัติทันที
+                  <div className="p-8 text-center rounded-xl border border-dashed border-zinc-200 dark:border-white/[0.08] text-xs text-zinc-500">
+                    ยังไม่มีโปรเจกต์ในคลัง — เมื่อคุณสร้างสคริปต์ในสตูดิโอใดก็ตาม ระบบจะบันทึกให้อัตโนมัติทันที
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {vaultProjects.map((proj) => (
                       <div
                         key={proj.id}
-                        className="p-3 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-between gap-3"
+                        className="p-3 rounded-xl bg-white dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-zinc-950/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300">
                               {proj.departmentLabel}
                             </span>
-                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
                               {proj.title}
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">
-                            {proj.payload?.scenes?.length || 0} ฉาก · อัปเดต{" "}
+                          <div className="text-[11px] text-zinc-500 mt-0.5">
+                            {proj.payload?.scenes?.length || 0} ช็อต · อัปเดต{" "}
                             {new Date(proj.updatedAt).toLocaleString("th-TH")}
                           </div>
                         </div>
@@ -337,15 +364,16 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                               loadFromVault(proj);
                               setVaultModalOpen(false);
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <FolderOpen className="w-3.5 h-3.5" />
-                            <span>เปิดทำต่อ</span>
+                            <span>เปิด</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => deleteFromVault(proj.id)}
-                            className="p-2 text-slate-400 hover:text-red-600 rounded-lg cursor-pointer"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 cursor-pointer"
+                            aria-label="ลบโปรเจกต์"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -360,86 +388,84 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
         </div>
       )}
 
-      {/* iPhone 17 Instant QR Code & PWA Native App Guide Modal */}
+      {/* iPhone 17 Instant QR Code & PWA Home Screen Guide Modal */}
       {iphoneModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-zinc-950/40 dark:bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in-up"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+          <div className="bg-white/95 dark:bg-[#141418] backdrop-blur-2xl border border-zinc-950/[0.08] dark:border-white/[0.10] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-zinc-950/[0.06] dark:border-white/[0.08] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
-                  <Smartphone className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-lg bg-zinc-950/[0.05] dark:bg-white/[0.06] text-zinc-800 dark:text-zinc-200 flex items-center justify-center">
+                  <Smartphone className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                    เปิดใช้งานบน iPhone 17 (แบบแอปเต็มจอ Native PWA)
+                  <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
+                    เปิดใช้งานบน iPhone 17 ทันที
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
-                    รองรับ Dynamic Island, Safe-Area ด้านล่าง และอัปโหลดคลิป .MOV จากคลังรูป iPhone
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    สแกนด้วยกล้อง iPhone เพื่อใช้งานแบบแอปเต็มจอ
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIphoneModalOpen(false)}
-                className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 overflow-y-auto space-y-4 custom-scrollbar">
-              {/* Instant Scannable QR Code for iPhone 17 Camera */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 flex flex-col items-center text-center gap-3">
-                <div className="text-xs font-extrabold text-slate-800 dark:text-zinc-100">
-                  1. เปิดกล้อง iPhone 17 สแกน QR นี้ได้เลย (ต่อ Wi-Fi วงเดียวกับคอม)
-                </div>
-                <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <div className="p-5 space-y-4">
+              <div className="flex flex-col items-center text-center gap-3 p-4 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07]">
+                <div className="p-3 bg-white rounded-xl shadow-xs border border-zinc-200/80">
                   <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(lanUrl)}`}
-                    alt="iPhone 17 QR Code"
-                    width={170}
-                    height={170}
-                    className="rounded-lg block"
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(lanUrl)}`}
+                    alt="QR Code สำหรับเปิดบน iPhone 17"
+                    className="w-40 h-40 object-contain"
                   />
                 </div>
-                <div className="flex items-center gap-2 w-full">
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold text-zinc-900 dark:text-white">
+                    1. ต่อ Wi-Fi วงเดียวกับคอม แล้วสแกนด้วยกล้อง iPhone 17
+                  </div>
+                  <div className="text-[11px] text-zinc-500">
+                    หรือพิมพ์ลิงก์ด้านล่างใน Safari บนมือถือ:
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 w-full">
                   <input
                     type="text"
                     readOnly
                     value={lanUrl}
-                    className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs font-mono font-bold text-center"
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-mono font-semibold text-center"
                   />
                   <button
                     type="button"
                     onClick={() => {
                       copyToClipboardSafe(lanUrl);
-                      showToast("คัดลอกลิงก์เข้ามือถือแล้ว!", "success");
+                      showToast("คัดลอกลิงก์สำหรับมือถือแล้ว", "success");
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>ก๊อปลิงก์</span>
+                    <span>ก๊อป</span>
                   </button>
                 </div>
               </div>
 
-              {/* 3 Steps to Add to iPhone 17 Home Screen */}
-              <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
-                <div className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
-                  2. วิธีติดตั้งเป็นไอคอนแอป &ldquo;PK Studio&rdquo; บนหน้าจอโฮม iPhone 17:
+              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] space-y-2">
+                <div className="text-xs font-semibold text-zinc-900 dark:text-white">
+                  2. วิธีปักหมุดแอป &ldquo;PK Studio&rdquo; ไว้บนหน้าจอโฮม iPhone 17:
                 </div>
-                <ol className="text-xs text-slate-700 dark:text-zinc-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+                <ol className="text-xs text-zinc-600 dark:text-zinc-400 space-y-1 list-decimal list-inside leading-relaxed">
                   <li>เปิดลิงก์ด้านบนใน <strong>Safari</strong> บน iPhone 17</li>
-                  <li>แตะปุ่ม <strong>แชร์ (Share ⬆️)</strong> ที่แถบด้านล่างของ Safari</li>
-                  <li>เลือก <strong>&ldquo;เพิ่มไปยังหน้าจอโฮม&rdquo; (Add to Home Screen)</strong> แล้วกด <strong>เพิ่ม</strong></li>
+                  <li>แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านล่าง</li>
+                  <li>เลือก <strong>&ldquo;เพิ่มไปยังหน้าจอโฮม&rdquo; (Add to Home Screen)</strong></li>
                 </ol>
-                <p className="text-[11px] text-emerald-800 dark:text-emerald-400 font-semibold pt-1">
-                  ✓ เปิดใช้งานแบบเต็มจอไร้แถบ URL เหมือนแอป Lative Studio ทุกประการ!
-                </p>
               </div>
             </div>
           </div>
