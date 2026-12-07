@@ -52,14 +52,16 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     {
       id: "overview",
       label: "ภาพรวมสตูดิโอ",
-      hint: "Overview",
+      mode: "WEB_ONLY" as const,
+      tooltip: "ดูภาพรวมและจัดการคลังคลิปในเว็บ 100%",
       href: "/",
       icon: LayoutDashboard
     },
     {
       id: "brain",
       label: "สมองกลคิดบท AI",
-      hint: "PK Brain",
+      mode: "WEB_ONLY" as const,
+      tooltip: "คิดไอเดีย เขียนบทพากย์ไทย เจนภาพนิ่ง และเรนเดอร์คลิปซูมกล้องในเว็บได้เลย",
       href: "/brain",
       icon: Sparkles
     }
@@ -69,35 +71,40 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     {
       id: "affiliate",
       label: "คลิปขายของ · ปักตะกร้า",
-      hint: "ShopClip",
+      mode: "HYBRID" as const,
+      tooltip: "● ในเว็บ: คิดบท + เจนภาพนิ่ง + พากย์เสียง + ตัด MP4 ซูมกล้อง | ↗ Flow: เจนวิดีโอคนขยับตัว (Veo)",
       href: "/affiliate",
       icon: ShoppingBag
     },
     {
       id: "short-film",
       label: "หนังสั้น & ซีรีส์",
-      hint: "CineSeries",
+      mode: "HYBRID" as const,
+      tooltip: "● ในเว็บ: วางบท EP + ล็อกหน้า/เสียงพากย์ + ตัด MP4 | ↗ Flow: เจนวิดีโอนักแสดงขยับตัว (Veo)",
       href: "/short-film",
       icon: Film
     },
     {
       id: "mv-studio",
       label: "สร้าง MV เพลง",
-      hint: "BeatVerse",
+      mode: "HYBRID" as const,
+      tooltip: "● ในเว็บ: แนบเพลง + ครอปตัวละคร 4 มุม + เจนภาพฉาก | ↗ Flow: เจนวิดีโอนักร้องขยับปาก (Veo)",
       href: "/mv-studio",
       icon: Music
     },
     {
       id: "commercial",
       label: "โฆษณาแบรนด์พรีเมียม",
-      hint: "AdMaster",
+      mode: "HYBRID" as const,
+      tooltip: "● ในเว็บ: บรีฟบท + พากย์เสียง ElevenLabs + รวมไฟล์ MP4 | ↗ Flow: เจนวิดีโอเคลื่อนไหว (Veo)",
       href: "/commercial",
       icon: Video
     },
     {
       id: "skills-hub",
       label: "สกิลผู้กำกับพิเศษ",
-      hint: "Skills",
+      mode: "HYBRID" as const,
+      tooltip: "● ในเว็บ: คิดบทส่งมอบรถ/โชว์รูม + เจนภาพ | ↗ Flow: ส่งพรอมต์เจนวิดีโอ Veo",
       href: "/skills-hub",
       icon: Wand2
     }
@@ -107,21 +114,24 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     {
       id: "subtitles",
       label: "ตัดช่วงเงียบ & ซับไทย",
-      hint: "AutoCut",
+      mode: "WEB_ONLY" as const,
+      tooltip: "● ทำจบในเว็บ 100%: ตัดช่วงเงียบ ถอดซับไทย และเรนเดอร์ฝังซับลง MP4",
       href: "/subtitles",
       icon: Subtitles
     },
     {
       id: "downloader",
       label: "โหลดคลิป & แปลงไฟล์",
-      hint: "Fetch",
+      mode: "WEB_ONLY" as const,
+      tooltip: "● ทำจบในเว็บ 100%: โหลดคลิปจากลิงก์โซเชียลและแปลงไฟล์ MP4/MP3",
       href: "/downloader",
       icon: Download
     },
     {
       id: "publisher",
       label: "โพสต์โซเชียลอัตโนมัติ",
-      hint: "MCP",
+      mode: "WEB_ONLY" as const,
+      tooltip: "● ทำจบในเว็บ 100%: ตั้งเวลาโพสต์และส่งผ่าน MCP Webhook",
       href: "/publisher",
       icon: Send
     }
@@ -146,7 +156,8 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   const renderNavItem = (item: {
     id: string;
     label: string;
-    hint: string;
+    mode: "WEB_ONLY" | "HYBRID";
+    tooltip: string;
     href: string;
     icon: React.ComponentType<{ className?: string }>;
   }) => {
@@ -158,6 +169,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         key={item.id}
         href={item.href}
         onClick={onCloseMobile}
+        title={item.tooltip}
         className={`group flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-all duration-150 active:scale-[0.99] ${
           isActive
             ? "bg-zinc-900 text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.16)] dark:bg-white/[0.10] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
@@ -175,14 +187,22 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           <span className="truncate">{item.label}</span>
         </div>
 
-        <span
-          className={`text-[10px] font-mono tracking-tight shrink-0 ml-2 ${
-            isActive
-              ? "text-zinc-300 dark:text-amber-300/90"
-              : "text-zinc-400/80 dark:text-zinc-600 group-hover:text-zinc-500 dark:group-hover:text-zinc-400"
-          }`}
-        >
-          {item.hint}
+        {/* Clean Capability Symbol Indicator: ● (In-Web) vs ● + ↗ (In-Web + Flow Veo) */}
+        <span className="inline-flex items-center gap-1 shrink-0 ml-1.5 font-mono text-[10px]">
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
+            aria-label="ทำในเว็บได้"
+          />
+          {item.mode === "HYBRID" && (
+            <span
+              className={`font-semibold ${
+                isActive ? "text-amber-300" : "text-amber-600 dark:text-amber-400"
+              }`}
+              aria-label="ส่งเจนวิดีโอ Veo ใน Flow"
+            >
+              ↗
+            </span>
+          )}
         </span>
       </Link>
     );
@@ -289,8 +309,18 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           </div>
         </nav>
 
-        {/* Quiet Tactile Footer Utility Bar */}
+        {/* Quiet Tactile Footer Utility Bar + Symbol Legend */}
         <div className="p-3 border-t border-zinc-950/[0.06] dark:border-white/[0.06] bg-white/40 dark:bg-white/[0.02] space-y-2 shrink-0">
+          <div className="flex items-center justify-between px-1 text-[10px] text-zinc-500 dark:text-zinc-400">
+            <span className="inline-flex items-center gap-1" title="สร้างบท ภาพนิ่ง เสียงพากย์ ตัดซับ และรวม MP4 ในเว็บได้เลย">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span>ทำในเว็บได้</span>
+            </span>
+            <span className="inline-flex items-center gap-1" title="เฉพาะวิดีโอ AI แบบคนเดิน/ขยับปากพูดสมจริง ส่งไปเจนใน Google Flow">
+              <span className="font-mono font-bold text-amber-600 dark:text-amber-400">↗</span>
+              <span>วิดีโอขยับตัว (Flow)</span>
+            </span>
+          </div>
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"

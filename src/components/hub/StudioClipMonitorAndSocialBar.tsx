@@ -490,41 +490,40 @@ export function StudioClipMonitorAndSocialBar({
     <section className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 border border-zinc-950/[0.065] dark:border-white/[0.08] px-4 py-3 sm:px-5 sm:py-3.5 transition-all">
       {/* Compact Architectural Studio Control Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        {/* Left: Quiet Studio Telemetry & Mini Pipeline */}
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0 text-xs">
+        {/* Left: Quiet Studio Telemetry & Capability Symbol Legend */}
+        <div className="flex flex-wrap items-center gap-2 min-w-0 text-xs">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-950/[0.045] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>สร้างแล้ว {studioClips.length} คลิป</span>
+            <span>คลัง {studioClips.length} คลิป</span>
           </span>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-950/[0.045] dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 font-medium">
-            <span>โพสต์แล้ว {postedCount}</span>
-          </span>
-
-          <span className="hidden xl:inline text-zinc-300 dark:text-zinc-700">|</span>
-
-          <div className="hidden xl:flex items-center gap-1">
-            {PIPELINE_STEPS.map((step, idx) => {
-              const done = idx <= pipelineStageIndex;
-              const current = idx === pipelineStageIndex;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => setPipelineStageIndex(idx)}
-                  className={`px-2 py-0.5 rounded text-[11px] transition-colors cursor-pointer ${
-                    current
-                      ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold"
-                      : done
-                      ? "text-zinc-700 dark:text-zinc-300 font-medium"
-                      : "text-zinc-400 dark:text-zinc-600"
-                  }`}
-                >
-                  {idx + 1}.{step.label}
-                </button>
-              );
-            })}
-          </div>
+          {showFlowBridgeTab ? (
+            <>
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-medium"
+                title="ฟังก์ชันเหล่านี้สร้างและจบในเว็บนี้ได้เลย 100%"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span>ในเว็บ: บท · รูป · เสียง · ตัด MP4</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleTab("flow")}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25 text-[11px] font-medium cursor-pointer transition-colors"
+                title="เฉพาะการเจนวิดีโอ AI ที่คนเดิน/ขยับปากสมจริง (Veo) ต้องกดส่งไปรันใน Google Flow"
+              >
+                <span className="font-mono font-bold">↗</span>
+                <span>นอกเว็บ (Flow): วิดีโอคนขยับ Veo</span>
+              </button>
+            </>
+          ) : (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-medium"
+              title="เครื่องมือนี้ทำงานและบันทึกไฟล์จบในเว็บนี้ 100%"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span>ทำจบในเว็บ 100% (ไม่ต้องออกนอกเว็บ)</span>
+            </span>
+          )}
         </div>
 
         {/* Right: Segmented Glass Drawer Triggers + Single Primary Flow Action */}
@@ -540,49 +539,52 @@ export function StudioClipMonitorAndSocialBar({
               }`}
             >
               <FolderOpen className="w-3.5 h-3.5" />
-              <span>คลังคลิป ({studioClips.length})</span>
+              <span>คลัง ({studioClips.length})</span>
             </button>
-
-            {showFlowBridgeTab && (
-              <button
-                type="button"
-                onClick={() => toggleTab("flow")}
-                className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                  activeTab === "flow"
-                    ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
-                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>เชื่อม Flow</span>
-              </button>
-            )}
 
             <button
               type="button"
               onClick={() => toggleTab("monitor")}
+              title="เรนเดอร์รวมภาพและเสียงเป็นไฟล์ MP4 ในหน้าเว็บนี้ทันที"
               className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === "monitor"
                   ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
               }`}
             >
-              <Play className="w-3.5 h-3.5" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>ตัดคลิปในเว็บ</span>
             </button>
 
             <button
               type="button"
               onClick={() => toggleTab("social")}
+              title="ส่งโพสต์ขึ้นโซเชียลอัตโนมัติผ่าน MCP Webhook ในเว็บ"
               className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === "social"
                   ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
               }`}
             >
-              <Send className="w-3.5 h-3.5" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>โพสต์ MCP</span>
             </button>
+
+            {showFlowBridgeTab && (
+              <button
+                type="button"
+                onClick={() => toggleTab("flow")}
+                title="ส่งสคริปต์ออกไปเจนวิดีโอเคลื่อนไหว Veo ใน Google Flow"
+                className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 transition-all cursor-pointer ${
+                  activeTab === "flow"
+                    ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
+                }`}
+              >
+                <span className="font-mono font-bold text-amber-600 dark:text-amber-400">↗</span>
+                <span>เชื่อม Flow</span>
+              </button>
+            )}
           </div>
 
           {showFlowBridgeTab && (
@@ -590,10 +592,10 @@ export function StudioClipMonitorAndSocialBar({
               type="button"
               onClick={() => handleCopyFlowJsonAndLaunch(matchedFlowTool.url, matchedFlowTool.name)}
               className="h-8 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.98] transition-all"
-              title={`คัดลอกชุดข้อมูลมาตรฐานและเปิด ${matchedFlowTool.name}`}
+              title={`ออกนอกเว็บไปเจนวิดีโอ Veo ใน ${matchedFlowTool.name}`}
             >
               <span>ส่งเข้า Flow</span>
-              <ExternalLink className="w-3 h-3 opacity-75" />
+              <span className="font-mono text-amber-400 dark:text-amber-600">↗</span>
             </button>
           )}
         </div>

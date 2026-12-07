@@ -323,6 +323,23 @@ export default function PKStudioOverviewDashboardPage() {
             );
           })}
         </div>
+        {/* Universal Capability Symbol Legend Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-50/85 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] text-xs">
+          <span className="font-semibold text-zinc-700 dark:text-zinc-200">
+            สัญลักษณ์บอกขอบเขตการทำงานในแต่ละเมนู:
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span><strong>ในเว็บได้เลย:</strong> คิดบท · เจนรูป AI · พากย์เสียง · ตัดซับ · รวมคลิปซูม MP4 · โพสต์ MCP</span>
+            </span>
+            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">|</span>
+            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-medium">
+              <span className="font-mono font-bold">↗</span>
+              <span><strong>ส่งไป Google Flow:</strong> เฉพาะวิดีโอ AI แบบคนเดิน/ขยับปากสมจริง (Veo)</span>
+            </span>
+          </div>
+        </div>
       </section>
 
       {/* =====================================================================
@@ -392,6 +409,18 @@ export default function PKStudioOverviewDashboardPage() {
                     {app.description}
                   </p>
 
+                  {/* Explicit Capability Symbol Chips per Studio */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      <span>ในเว็บ: บท · รูป · เสียง · ตัด MP4</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/25 text-[10.5px] font-medium">
+                      <span className="font-mono font-bold">↗</span>
+                      <span>Flow: วิดีโอคนขยับ (Veo)</span>
+                    </span>
+                  </div>
+
                   {latestClip ? (
                     <div className="p-3 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
@@ -416,14 +445,14 @@ export default function PKStudioOverviewDashboardPage() {
                 </div>
 
                 <div className="pt-2 border-t border-zinc-950/[0.05] dark:border-white/[0.06]">
-                  <Link
-                    href={app.href}
-                    className="w-full h-10 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-                  >
-                    <span>เข้าใช้งาน {app.brandName}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+                <Link
+                  href={app.href}
+                  className="w-full h-10 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                >
+                  <span>เข้าใช้งาน {app.brandName}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
               </div>
             );
           })}
@@ -594,8 +623,9 @@ export default function PKStudioOverviewDashboardPage() {
                         {liveBadge}
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded bg-zinc-950/[0.04] dark:bg-white/[0.06] text-zinc-500 dark:text-zinc-400 font-mono text-[10px]">
-                        UTILITY
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>ทำจบในเว็บ 100%</span>
                       </span>
                     )}
                   </div>

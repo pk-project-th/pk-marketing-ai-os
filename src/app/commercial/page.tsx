@@ -1416,7 +1416,13 @@ function CommercialStudioContent() {
             1
           </span>
           <div>
-            <div className="font-bold text-xs">สตอรี่บอร์ด & ฉาก</div>
+            <div className="font-bold text-xs flex items-center gap-1.5">
+              <span>สตอรี่บอร์ด & ฉาก</span>
+              <span className="inline-flex items-center gap-1 text-[9.5px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/25" title="สร้างบทและภาพในเว็บได้เลย">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                ในเว็บ
+              </span>
+            </div>
             <div className="text-[10px] text-slate-500 font-medium">ตั้งค่าบรีฟ & ช็อต ({scenes.length} ฉาก)</div>
           </div>
         </button>
@@ -1437,12 +1443,13 @@ function CommercialStudioContent() {
           </span>
           <div>
             <div className="font-bold text-xs flex items-center gap-1.5">
-              <span>เสียงพากย์ AI</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">
-                ตรงคลิป
+              <span>เสียงพากย์ & รวม MP4</span>
+              <span className="inline-flex items-center gap-1 text-[9.5px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/25" title="สร้างเสียงพากย์และรวมคลิป MP4 ในเว็บได้เลย">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                ในเว็บ
               </span>
             </div>
-            <div className="text-[10px] text-slate-500 font-medium">ElevenLabs + โหลด Master MP3</div>
+            <div className="text-[10px] text-slate-500 font-medium">ElevenLabs + โหลด Master MP3/MP4</div>
           </div>
         </button>
 
@@ -1461,8 +1468,14 @@ function CommercialStudioContent() {
             3
           </span>
           <div>
-            <div className="font-bold text-xs">คำสั่ง Google Flow</div>
-            <div className="text-[10px] text-slate-500 font-medium">Master Directive คำสั่งเดียวจบ</div>
+            <div className="font-bold text-xs flex items-center gap-1.5">
+              <span>ส่งเจนวิดีโอ Veo</span>
+              <span className="inline-flex items-center gap-0.5 text-[9.5px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold border border-amber-500/30" title="ส่งออกไปเจนวิดีโอเคลื่อนไหว Veo ในเว็บ Google Flow">
+                <span className="font-mono font-bold">↗</span>
+                Flow
+              </span>
+            </div>
+            <div className="text-[10px] text-slate-500 font-medium">ก๊อปคำสั่งไปรันใน Google Flow</div>
           </div>
         </button>
 
