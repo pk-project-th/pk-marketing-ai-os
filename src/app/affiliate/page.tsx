@@ -24,6 +24,7 @@ import {
 import { useHub, HubHandoffPayload, HubSceneItem } from "@/context/HubContext";
 import { DepartmentHandoffBar } from "@/components/hub/DepartmentHandoffBar";
 import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
+import { CapabilityBadge, FlowToolVectorIcon } from "@/components/ui/CapabilityBadge";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   saveEmbeddedFile,
@@ -278,7 +279,7 @@ function enforcePoliteParticle(text: string, particle: "ครับ" | "ค่�
 }
 
 export default function AffiliateStudioPage() {
-  const { activeHandoff, setActiveHandoff, saveToVault } = useHub();
+  const { activeHandoff, setActiveHandoff, saveToVault, sendToDepartment } = useHub();
   const { showToast } = useToast();
 
   const [productName, setProductName] = useState("");
@@ -809,14 +810,11 @@ export default function AffiliateStudioPage() {
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 border-b border-zinc-950/[0.06] dark:border-white/[0.07] pb-5">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-zinc-950/[0.05] dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300">
-                <ShoppingBag className="w-3.5 h-3.5 text-amber-500" />
-                <span>ShopClip Studio · CineBoard 4.0</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>Auto-Save ฝังรูปสินค้า & สตอรี่บอร์ดอัตโนมัติ</span>
-              </span>
+              <CapabilityBadge
+                variant="web"
+                size="detail"
+                customLabel="สตูดิโอในเว็บ 100% · คิดบท / เจนรูป AI / พากย์เสียง / ตัดคลิป MP4"
+              />
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
               สตูดิโอทำคลิปสั้นขายของ & ปักตะกร้า (9:16 Video / 4:5 Photo Set)
@@ -1241,15 +1239,19 @@ export default function AffiliateStudioPage() {
                   {payload.title}
                 </h2>
               </div>
-              <a
-                href="https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 self-start transition-all"
+              <button
+                type="button"
+                onClick={() => {
+                  showToast("ส่งสคริปต์เข้าแผนกโฆษณา (Commercial Flow Tool) แล้ว", "success");
+                  sendToDepartment("/commercial", payload, "Commercial");
+                }}
+                className="h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 self-start transition-all cursor-pointer"
+                title="แผนกปักตะกร้าไม่มี Flow Tool แยก หากต้องการเจนวิดีโอ Veo สามารถส่งบทนี้ไปใช้กับ Commercial Flow Tool ของคุณได้ทันที"
               >
-                <span>เปิด ShopClip Flow Tool</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+                <FlowToolVectorIcon className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+                <span>ส่งบทไปแผนกโฆษณา (Commercial Flow Tool)</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -25,6 +25,7 @@ import {
 import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
+import { CapabilityBadge } from "@/components/ui/CapabilityBadge";
 
 interface WorkspaceSidebarProps {
   mobileOpen?: boolean;
@@ -52,59 +53,60 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     {
       id: "overview",
       label: "ภาพรวมสตูดิโอ",
-      mode: "WEB_ONLY" as const,
-      tooltip: "ดูภาพรวมและจัดการคลังคลิปในเว็บ 100%",
+      badgeVariant: null,
+      tooltip: "แดชบอร์ดภาพรวมและคลังคลิปทั้งหมดในเว็บ",
       href: "/",
       icon: LayoutDashboard
     },
     {
       id: "brain",
       label: "สมองกลคิดบท AI",
-      mode: "WEB_ONLY" as const,
-      tooltip: "คิดไอเดีย เขียนบทพากย์ไทย เจนภาพนิ่ง และเรนเดอร์คลิปซูมกล้องในเว็บได้เลย",
+      badgeVariant: "web" as const,
+      tooltip: "สร้างในเว็บ 100%: คิดไอเดีย เขียนบท เจนรูปนิ่ง พากย์เสียง และตัด MP4 ซูมกล้อง",
       href: "/brain",
       icon: Sparkles
     }
   ];
 
+  // STRICT TRUTH: Only the exact 3 studios backed by the user's 3 Google Flow Tools carry variant="flow"
   const CREATIVE_STUDIOS_MENU = [
     {
       id: "affiliate",
-      label: "คลิปขายของ · ปักตะกร้า",
-      mode: "HYBRID" as const,
-      tooltip: "● ในเว็บ: คิดบท + เจนภาพนิ่ง + พากย์เสียง + ตัด MP4 ซูมกล้อง | ↗ Flow: เจนวิดีโอคนขยับตัว (Veo)",
+      label: "ปักตะกร้า · ขายของ",
+      badgeVariant: "web" as const,
+      tooltip: "สร้างในเว็บ 100%: วางสตอรี่บอร์ดขายของ เจนรูป พากย์เสียง และตัดคลิปซูม MP4 (ไม่มี Flow Tool แยก)",
       href: "/affiliate",
       icon: ShoppingBag
     },
     {
       id: "short-film",
-      label: "หนังสั้น & ซีรีส์",
-      mode: "HYBRID" as const,
-      tooltip: "● ในเว็บ: วางบท EP + ล็อกหน้า/เสียงพากย์ + ตัด MP4 | ↗ Flow: เจนวิดีโอนักแสดงขยับตัว (Veo)",
+      label: "หนังสั้น · Pro Film",
+      badgeVariant: "flow" as const,
+      tooltip: "เชื่อม Flow Tool ตัวที่ 1 ของคุณ (PKFLOW Pro Film): วางบท/พากย์เสียงในเว็บ + ส่งเจนวิดีโอหนังใน Flow",
       href: "/short-film",
       icon: Film
     },
     {
       id: "mv-studio",
       label: "สร้าง MV เพลง",
-      mode: "HYBRID" as const,
-      tooltip: "● ในเว็บ: แนบเพลง + ครอปตัวละคร 4 มุม + เจนภาพฉาก | ↗ Flow: เจนวิดีโอนักร้องขยับปาก (Veo)",
+      badgeVariant: "flow" as const,
+      tooltip: "เชื่อม Flow Tool ตัวที่ 2 ของคุณ (MV Creator): แนบเพลง/ครอปตัวละครในเว็บ + ส่งเจนวิดีโอร้องเพลงใน Flow",
       href: "/mv-studio",
       icon: Music
     },
     {
       id: "commercial",
-      label: "โฆษณาแบรนด์พรีเมียม",
-      mode: "HYBRID" as const,
-      tooltip: "● ในเว็บ: บรีฟบท + พากย์เสียง ElevenLabs + รวมไฟล์ MP4 | ↗ Flow: เจนวิดีโอเคลื่อนไหว (Veo)",
+      label: "โฆษณา · Commercial",
+      badgeVariant: "flow" as const,
+      tooltip: "เชื่อม Flow Tool ตัวที่ 3 ของคุณ (Commercial Studio): พากย์เสียง/รวม MP4 ในเว็บ + ส่งเจนวิดีโอโฆษณาใน Flow",
       href: "/commercial",
       icon: Video
     },
     {
       id: "skills-hub",
       label: "สกิลผู้กำกับพิเศษ",
-      mode: "HYBRID" as const,
-      tooltip: "● ในเว็บ: คิดบทส่งมอบรถ/โชว์รูม + เจนภาพ | ↗ Flow: ส่งพรอมต์เจนวิดีโอ Veo",
+      badgeVariant: "web" as const,
+      tooltip: "สร้างในเว็บ 100%: สูตรผู้กำกับส่งมอบรถใหม่และรีวิวโชว์รูม",
       href: "/skills-hub",
       icon: Wand2
     }
@@ -113,25 +115,25 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   const TOOLS_MENU = [
     {
       id: "subtitles",
-      label: "ตัดช่วงเงียบ & ซับไทย",
-      mode: "WEB_ONLY" as const,
-      tooltip: "● ทำจบในเว็บ 100%: ตัดช่วงเงียบ ถอดซับไทย และเรนเดอร์ฝังซับลง MP4",
+      label: "ตัดเงียบ & ซับไทย",
+      badgeVariant: "web" as const,
+      tooltip: "ทำจบในเว็บ 100%: ตัดช่วงเงียบ ถอดซับไทย และเรนเดอร์ฝังซับลง MP4",
       href: "/subtitles",
       icon: Subtitles
     },
     {
       id: "downloader",
-      label: "โหลดคลิป & แปลงไฟล์",
-      mode: "WEB_ONLY" as const,
-      tooltip: "● ทำจบในเว็บ 100%: โหลดคลิปจากลิงก์โซเชียลและแปลงไฟล์ MP4/MP3",
+      label: "โหลดคลิปโซเชียล",
+      badgeVariant: "web" as const,
+      tooltip: "ทำจบในเว็บ 100%: โหลดคลิปจากลิงก์ TikTok/YT/FB และแปลงไฟล์ MP4/MP3",
       href: "/downloader",
       icon: Download
     },
     {
       id: "publisher",
-      label: "โพสต์โซเชียลอัตโนมัติ",
-      mode: "WEB_ONLY" as const,
-      tooltip: "● ทำจบในเว็บ 100%: ตั้งเวลาโพสต์และส่งผ่าน MCP Webhook",
+      label: "โพสต์อัตโนมัติ MCP",
+      badgeVariant: "web" as const,
+      tooltip: "ทำจบในเว็บ 100%: ตั้งเวลาโพสต์และส่งผ่าน MCP Webhook",
       href: "/publisher",
       icon: Send
     }
@@ -156,7 +158,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   const renderNavItem = (item: {
     id: string;
     label: string;
-    mode: "WEB_ONLY" | "HYBRID";
+    badgeVariant: "web" | "flow" | null;
     tooltip: string;
     href: string;
     icon: React.ComponentType<{ className?: string }>;
@@ -170,15 +172,15 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         href={item.href}
         onClick={onCloseMobile}
         title={item.tooltip}
-        className={`group flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-all duration-150 active:scale-[0.99] ${
+        className={`group flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-all duration-150 active:scale-[0.99] ${
           isActive
             ? "bg-zinc-900 text-white font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.16)] dark:bg-white/[0.10] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
             : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-950/[0.045] dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.05] font-medium"
         }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <Icon
-            className={`w-[17px] h-[17px] shrink-0 transition-colors ${
+            className={`w-[16px] h-[16px] shrink-0 transition-colors ${
               isActive
                 ? "text-amber-400"
                 : "text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-300"
@@ -187,23 +189,14 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           <span className="truncate">{item.label}</span>
         </div>
 
-        {/* Clean Capability Symbol Indicator: ● (In-Web) vs ● + ↗ (In-Web + Flow Veo) */}
-        <span className="inline-flex items-center gap-1 shrink-0 ml-1.5 font-mono text-[10px]">
-          <span
-            className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
-            aria-label="ทำในเว็บได้"
+        {item.badgeVariant && (
+          <CapabilityBadge
+            variant={item.badgeVariant}
+            size="compact"
+            isActiveNav={isActive}
+            tooltip={item.tooltip}
           />
-          {item.mode === "HYBRID" && (
-            <span
-              className={`font-semibold ${
-                isActive ? "text-amber-300" : "text-amber-600 dark:text-amber-400"
-              }`}
-              aria-label="ส่งเจนวิดีโอ Veo ใน Flow"
-            >
-              ↗
-            </span>
-          )}
-        </span>
+        )}
       </Link>
     );
   };
@@ -256,16 +249,16 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         </div>
 
         {/* Clean Architectural Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 custom-scrollbar">
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3.5 space-y-5 custom-scrollbar">
           <div className="space-y-1">
-            <div className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               Workspace
             </div>
             <div className="space-y-0.5">{CORE_OS_MENU.map(renderNavItem)}</div>
           </div>
 
           <div className="space-y-1">
-            <div className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               Studios สร้างคลิปหลัก
             </div>
             <div className="space-y-0.5">{CREATIVE_STUDIOS_MENU.map(renderNavItem)}</div>
@@ -275,19 +268,19 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 key={cDept.id}
                 href={`/skills-hub?dept=${encodeURIComponent(cDept.id)}`}
                 onClick={onCloseMobile}
-                className="group flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-950/[0.045] dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.05] transition-all"
+                className="group flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-950/[0.045] dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.05] transition-all"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Layers className="w-[17px] h-[17px] text-zinc-400 shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <Layers className="w-[16px] h-[16px] text-zinc-400 shrink-0" />
                   <span className="truncate">{cDept.name}</span>
                 </div>
-                <span className="text-[10px] font-mono text-zinc-400">{cDept.badge}</span>
+                <CapabilityBadge variant="web" size="compact" />
               </Link>
             ))}
           </div>
 
           <div className="space-y-1">
-            <div className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               Tools เครื่องมือเสริม
             </div>
             <div className="space-y-0.5">{TOOLS_MENU.map(renderNavItem)}</div>
@@ -297,30 +290,32 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
             <Link
               href="/settings"
               onClick={onCloseMobile}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all ${
+              className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all ${
                 pathname === "/settings"
                   ? "bg-zinc-900 text-white dark:bg-white/[0.10] dark:text-white font-semibold"
                   : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-950/[0.045] dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-white/[0.05]"
               }`}
             >
-              <Settings className="w-[17px] h-[17px]" />
+              <Settings className="w-[16px] h-[16px]" />
               <span>ตั้งค่าระบบ & API Keys</span>
             </Link>
           </div>
         </nav>
 
-        {/* Quiet Tactile Footer Utility Bar + Symbol Legend */}
-        <div className="p-3 border-t border-zinc-950/[0.06] dark:border-white/[0.06] bg-white/40 dark:bg-white/[0.02] space-y-2 shrink-0">
-          <div className="flex items-center justify-between px-1 text-[10px] text-zinc-500 dark:text-zinc-400">
-            <span className="inline-flex items-center gap-1" title="สร้างบท ภาพนิ่ง เสียงพากย์ ตัดซับ และรวม MP4 ในเว็บได้เลย">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>ทำในเว็บได้</span>
-            </span>
-            <span className="inline-flex items-center gap-1" title="เฉพาะวิดีโอ AI แบบคนเดิน/ขยับปากพูดสมจริง ส่งไปเจนใน Google Flow">
-              <span className="font-mono font-bold text-amber-600 dark:text-amber-400">↗</span>
-              <span>วิดีโอขยับตัว (Flow)</span>
-            </span>
+        {/* Visual Badge Legend + Footer Utility Bar */}
+        <div className="p-3 border-t border-zinc-950/[0.06] dark:border-white/[0.06] bg-white/40 dark:bg-white/[0.02] space-y-2.5 shrink-0">
+          {/* Self-explanatory Icon Legend Box */}
+          <div className="p-2 rounded-lg bg-zinc-950/[0.03] dark:bg-white/[0.03] border border-zinc-950/[0.05] dark:border-white/[0.06] space-y-1.5">
+            <div className="flex items-center justify-between gap-1.5 text-[10.5px]">
+              <CapabilityBadge variant="web" size="compact" />
+              <span className="text-zinc-500 dark:text-zinc-400 truncate">สร้างจบในเว็บ 100%</span>
+            </div>
+            <div className="flex items-center justify-between gap-1.5 text-[10.5px]">
+              <CapabilityBadge variant="flow" size="compact" />
+              <span className="text-zinc-500 dark:text-zinc-400 truncate">เชื่อม 3 Flow Tools ของคุณ</span>
+            </div>
           </div>
+
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -329,7 +324,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 showToast("บันทึกไฟล์สำรอง (.pkstudio.json) ลงเครื่องแล้ว", "success");
               }}
               className="h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-zinc-950/[0.08] text-zinc-700 hover:text-zinc-950 shadow-2xs dark:shadow-none dark:bg-white/[0.05] dark:hover:bg-white/[0.09] dark:border-white/[0.08] dark:text-zinc-300 text-[11.5px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
-              title="บันทึกโปรเจกต์ทั้งหมดเป็นไฟล์ .JSON เก็บลงเครื่อง"
             >
               <Save className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>เซฟไฟล์</span>
@@ -339,7 +333,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-zinc-950/[0.08] text-zinc-700 hover:text-zinc-950 shadow-2xs dark:shadow-none dark:bg-white/[0.05] dark:hover:bg-white/[0.09] dark:border-white/[0.08] dark:text-zinc-300 text-[11.5px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
-              title="โหลดไฟล์โปรเจกต์ .JSON เข้าสู่ระบบ"
             >
               <FolderOpen className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span>โหลดไฟล์</span>

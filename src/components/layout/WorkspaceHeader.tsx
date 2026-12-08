@@ -23,6 +23,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { AICommandBar } from "@/components/ui/AICommandBar";
 import { copyToClipboardSafe } from "@/lib/flow-bridge";
 import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
+import { FlowToolVectorIcon } from "@/components/ui/CapabilityBadge";
 
 interface WorkspaceHeaderProps {
   onOpenMobile?: () => void;
@@ -198,15 +199,15 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
               </button>
             </div>
 
-            {/* Verified Flow Tools Launcher */}
+            {/* Verified 3 Flow Tools Launcher */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setFlowMenuOpen((prev) => !prev)}
                 className="hidden sm:inline-flex h-8 items-center gap-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold cursor-pointer shadow-2xs active:scale-[0.98] transition-all"
               >
-                <Layers className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
-                <span>Flow Tools</span>
+                <FlowToolVectorIcon className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+                <span>3 Flow Tools</span>
               </button>
 
               {flowMenuOpen && (
@@ -215,7 +216,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                   className="absolute right-0 mt-2 w-72 rounded-xl bg-white/95 dark:bg-[#141418]/95 backdrop-blur-2xl text-zinc-900 dark:text-zinc-100 border border-zinc-950/[0.08] dark:border-white/[0.10] shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] p-1.5 z-50 space-y-0.5"
                 >
                   <div className="px-2.5 py-1.5 text-[10.5px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-                    Google Flow Tools ของคุณ
+                    3 Flow Tools ที่คุณสร้างไว้ใน Google Flow
                   </div>
                   <a
                     href="https://flow.google.com/shared/tool/e287b612-e1d2-4024-9221-468fcea13966"
@@ -224,7 +225,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     onClick={() => setFlowMenuOpen(false)}
                     className="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
-                    <span>AdMaster & ShopClip (ขายของ/โฆษณา)</span>
+                    <span>1. Commercial Studio (โฆษณาแบรนด์)</span>
                     <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   </a>
                   <a
@@ -234,7 +235,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     onClick={() => setFlowMenuOpen(false)}
                     className="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
-                    <span>CineSeries Studio (หนังสั้นหลาย EP)</span>
+                    <span>2. PKFLOW Pro Film (หนังสั้น & ซีรีส์)</span>
                     <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   </a>
                   <a
@@ -244,7 +245,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ onOpenMobile }
                     onClick={() => setFlowMenuOpen(false)}
                     className="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-zinc-950/[0.05] dark:hover:bg-white/[0.06] text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
-                    <span>BeatVerse Studio (ทำ MV เพลง)</span>
+                    <span>3. MV Creator (สร้าง MV เพลง)</span>
                     <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   </a>
                 </div>

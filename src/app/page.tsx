@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useHub, VaultProjectItem } from "@/context/HubContext";
 import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
+import { CapabilityBadge } from "@/components/ui/CapabilityBadge";
 import {
   loadStudioState,
   listEmbeddedFiles
@@ -324,19 +325,19 @@ export default function PKStudioOverviewDashboardPage() {
           })}
         </div>
         {/* Universal Capability Symbol Legend Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-50/85 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-zinc-50/85 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] text-xs">
           <span className="font-semibold text-zinc-700 dark:text-zinc-200">
-            สัญลักษณ์บอกขอบเขตการทำงานในแต่ละเมนู:
+            สัญลักษณ์กำกับแต่ละสตูดิโอ:
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span><strong>ในเว็บได้เลย:</strong> คิดบท · เจนรูป AI · พากย์เสียง · ตัดซับ · รวมคลิปซูม MP4 · โพสต์ MCP</span>
+            <span className="inline-flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
+              <CapabilityBadge variant="web" size="compact" />
+              <span>สร้างจบในเว็บ 100% (บท · รูป AI · พากย์เสียง · ตัดซับ · รวม MP4)</span>
             </span>
             <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">|</span>
-            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-medium">
-              <span className="font-mono font-bold">↗</span>
-              <span><strong>ส่งไป Google Flow:</strong> เฉพาะวิดีโอ AI แบบคนเดิน/ขยับปากสมจริง (Veo)</span>
+            <span className="inline-flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
+              <CapabilityBadge variant="flow" size="compact" />
+              <span>มีเฉพาะ <strong>3 Tools ที่คุณสร้างใน Google Flow</strong> (MV, Commercial, Pro Film)</span>
             </span>
           </div>
         </div>
@@ -409,16 +410,28 @@ export default function PKStudioOverviewDashboardPage() {
                     {app.description}
                   </p>
 
-                  {/* Explicit Capability Symbol Chips per Studio */}
+                  {/* Explicit Capability Symbol Chips per Studio (Strictly 3 Flow Tools vs In-Web) */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>ในเว็บ: บท · รูป · เสียง · ตัด MP4</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/25 text-[10.5px] font-medium">
-                      <span className="font-mono font-bold">↗</span>
-                      <span>Flow: วิดีโอคนขยับ (Veo)</span>
-                    </span>
+                    {app.id === "affiliate" ? (
+                      <CapabilityBadge
+                        variant="web"
+                        size="detail"
+                        customLabel="สร้างจบในเว็บ 100% · บท / รูป / เสียง / ตัด MP4 (ไม่มี Flow Tool แยก)"
+                      />
+                    ) : (
+                      <>
+                        <CapabilityBadge
+                          variant="web"
+                          size="detail"
+                          customLabel="ในเว็บ: บท · เสียง · รวม MP4"
+                        />
+                        <CapabilityBadge
+                          variant="flow"
+                          size="detail"
+                          customLabel="เชื่อม Flow Tool ที่คุณสร้างไว้"
+                        />
+                      </>
+                    )}
                   </div>
 
                   {latestClip ? (
@@ -623,10 +636,7 @@ export default function PKStudioOverviewDashboardPage() {
                         {liveBadge}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        <span>ทำจบในเว็บ 100%</span>
-                      </span>
+                      <CapabilityBadge variant="web" size="detail" customLabel="ทำจบในเว็บ 100%" />
                     )}
                   </div>
 

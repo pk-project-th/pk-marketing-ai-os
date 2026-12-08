@@ -30,6 +30,11 @@ import {
   buildUniversalMasterDirectiveText,
   copyToClipboardSafe
 } from "@/lib/flow-bridge";
+import {
+  CapabilityBadge,
+  InWebVectorIcon,
+  FlowToolVectorIcon
+} from "@/components/ui/CapabilityBadge";
 
 interface TimestampComment {
   id: string;
@@ -484,49 +489,47 @@ export function StudioClipMonitorAndSocialBar({
     }
   };
 
-  const showFlowBridgeTab = studioId !== "subtitles" && studioId !== "downloader";
+  // STRICTLY the exact 3 studios where the user built dedicated Google Flow Tools:
+  // 1) mv-studio (MV Creator), 2) short-film (PKFLOW Pro Film), 3) commercial (Commercial Studio)
+  const showFlowBridgeTab =
+    studioId === "mv-studio" || studioId === "short-film" || studioId === "commercial";
 
   return (
     <section className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] text-zinc-900 dark:text-zinc-100 border border-zinc-950/[0.065] dark:border-white/[0.08] px-4 py-3 sm:px-5 sm:py-3.5 transition-all">
       {/* Compact Architectural Studio Control Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        {/* Left: Quiet Studio Telemetry & Capability Symbol Legend */}
+        {/* Left: Self-Explanatory Visual Capability Emblems */}
         <div className="flex flex-wrap items-center gap-2 min-w-0 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-950/[0.045] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 font-medium">
-            <span>คลัง {studioClips.length} คลิป</span>
-          </span>
-
           {showFlowBridgeTab ? (
             <>
-              <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-medium"
-                title="ฟังก์ชันเหล่านี้สร้างและจบในเว็บนี้ได้เลย 100%"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span>ในเว็บ: บท · รูป · เสียง · ตัด MP4</span>
-              </span>
+              <CapabilityBadge
+                variant="web"
+                size="detail"
+                customLabel="ในเว็บ: บท · เสียงพากย์ · รวม MP4"
+              />
               <button
                 type="button"
                 onClick={() => toggleTab("flow")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25 text-[11px] font-medium cursor-pointer transition-colors"
-                title="เฉพาะการเจนวิดีโอ AI ที่คนเดิน/ขยับปากสมจริง (Veo) ต้องกดส่งไปรันใน Google Flow"
+                className="cursor-pointer transition-transform active:scale-[0.98]"
+                title={`คลิกเพื่อส่งสคริปต์เข้า Flow Tool ของคุณ (${matchedFlowTool.name})`}
               >
-                <span className="font-mono font-bold">↗</span>
-                <span>นอกเว็บ (Flow): วิดีโอคนขยับ Veo</span>
+                <CapabilityBadge
+                  variant="flow"
+                  size="detail"
+                  customLabel={`Flow Tool: ${matchedFlowTool.name}`}
+                />
               </button>
             </>
           ) : (
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-medium"
-              title="เครื่องมือนี้ทำงานและบันทึกไฟล์จบในเว็บนี้ 100%"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-              <span>ทำจบในเว็บ 100% (ไม่ต้องออกนอกเว็บ)</span>
-            </span>
+            <CapabilityBadge
+              variant="web"
+              size="detail"
+              customLabel="ทำจบในเว็บ 100% · บท / รูป AI / พากย์เสียง / ตัดคลิป MP4 (ไม่มี Flow Tool แยก)"
+            />
           )}
         </div>
 
-        {/* Right: Segmented Glass Drawer Triggers + Single Primary Flow Action */}
+        {/* Right: Segmented Glass Drawer Triggers + Single Flow Action (ONLY on the 3 Flow Studios) */}
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-950/[0.04] dark:bg-white/[0.05] border border-zinc-950/[0.05] dark:border-white/[0.06]">
             <button
@@ -552,7 +555,7 @@ export function StudioClipMonitorAndSocialBar({
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <InWebVectorIcon className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>ตัดคลิปในเว็บ</span>
             </button>
 
@@ -566,7 +569,7 @@ export function StudioClipMonitorAndSocialBar({
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>โพสต์ MCP</span>
             </button>
 
@@ -574,14 +577,14 @@ export function StudioClipMonitorAndSocialBar({
               <button
                 type="button"
                 onClick={() => toggleTab("flow")}
-                title="ส่งสคริปต์ออกไปเจนวิดีโอเคลื่อนไหว Veo ใน Google Flow"
-                className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 transition-all cursor-pointer ${
+                title="เปิดแผงเชื่อมต่อ Google Flow Tool ของแผนกนี้"
+                className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                   activeTab === "flow"
                     ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs"
                     : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white font-medium"
                 }`}
               >
-                <span className="font-mono font-bold text-amber-600 dark:text-amber-400">↗</span>
+                <FlowToolVectorIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>เชื่อม Flow</span>
               </button>
             )}
@@ -592,10 +595,10 @@ export function StudioClipMonitorAndSocialBar({
               type="button"
               onClick={() => handleCopyFlowJsonAndLaunch(matchedFlowTool.url, matchedFlowTool.name)}
               className="h-8 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.98] transition-all"
-              title={`ออกนอกเว็บไปเจนวิดีโอ Veo ใน ${matchedFlowTool.name}`}
+              title={`ก๊อปข้อมูลและเปิด ${matchedFlowTool.name}`}
             >
-              <span>ส่งเข้า Flow</span>
-              <span className="font-mono text-amber-400 dark:text-amber-600">↗</span>
+              <FlowToolVectorIcon className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+              <span>เปิด Flow Tool</span>
             </button>
           )}
         </div>
@@ -768,58 +771,18 @@ export function StudioClipMonitorAndSocialBar({
                 </p>
               </div>
 
-              {studioId === "brain" ? (
-                <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyFlowJsonAndLaunch(
-                        VERIFIED_FLOW_TOOLS.commercial.url,
-                        "AdMaster & ShopClip Flow Tool"
-                      )
-                    }
-                    className="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-between cursor-pointer"
-                  >
-                    <span>ก๊อป + เปิด AdMaster / ShopClip</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyFlowJsonAndLaunch(
-                        VERIFIED_FLOW_TOOLS["short-film"].url,
-                        "CineSeries Film Flow Tool"
-                      )
-                    }
-                    className="w-full py-2 px-3 rounded-lg bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:bg-white/[0.08] dark:text-white dark:border-white/[0.1] text-xs font-semibold inline-flex items-center justify-between cursor-pointer"
-                  >
-                    <span>ก๊อป + เปิด CineSeries Film</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyFlowJsonAndLaunch(
-                        VERIFIED_FLOW_TOOLS["mv-studio"].url,
-                        "BeatVerse MV Flow Tool"
-                      )
-                    }
-                    className="w-full py-2 px-3 rounded-lg bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:bg-white/[0.08] dark:text-white dark:border-white/[0.1] text-xs font-semibold inline-flex items-center justify-between cursor-pointer"
-                  >
-                    <span>ก๊อป + เปิด BeatVerse MV</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleCopyFlowJsonAndLaunch(matchedFlowTool.url, matchedFlowTool.name)}
-                  className="w-full h-9 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
-                >
-                  {copiedFlowKey === "json" ? <Check className="w-3.5 h-3.5" /> : <Zap className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />}
-                  <span>ก๊อปข้อมูล + เปิด Flow Tool</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => handleCopyFlowJsonAndLaunch(matchedFlowTool.url, matchedFlowTool.name)}
+                className="w-full h-9 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              >
+                {copiedFlowKey === "json" ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <FlowToolVectorIcon className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+                )}
+                <span>ก๊อปข้อมูล + เปิด {matchedFlowTool.name}</span>
+              </button>
             </div>
 
             {/* Box 2 */}
