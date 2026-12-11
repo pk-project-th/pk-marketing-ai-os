@@ -20,7 +20,8 @@ import {
   Send,
   Wrench,
   FolderOpen,
-  CheckCircle2
+  CheckCircle2,
+  Layers
 } from "lucide-react";
 import { useHub, VaultProjectItem } from "@/context/HubContext";
 import { PKStudioLogo } from "@/components/ui/PKStudioLogo";
@@ -357,11 +358,11 @@ export default function PKStudioOverviewDashboardPage() {
             </h2>
           </div>
           <Link
-            href="/skills-hub"
+            href="/command-center"
             className="h-9 px-3.5 rounded-lg bg-white hover:bg-zinc-50 dark:bg-white/[0.05] dark:hover:bg-white/[0.09] border border-zinc-950/[0.08] dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 self-start transition-all"
           >
-            <Wand2 className="w-3.5 h-3.5 text-zinc-500" />
-            <span>สกิลผู้กำกับพิเศษ & เพิ่มสตูดิโอใหม่</span>
+            <Layers className="w-3.5 h-3.5 text-zinc-500" />
+            <span>เปิดศูนย์บัญชาการ</span>
           </Link>
         </div>
 

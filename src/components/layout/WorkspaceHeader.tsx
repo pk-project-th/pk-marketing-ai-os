@@ -31,7 +31,7 @@ interface WorkspaceHeaderProps {
 
 const ROUTE_TITLES: Record<string, { section: string; title: string }> = {
   "/": { section: "Workspace", title: "ภาพรวมสตูดิโอ" },
-  "/command-center": { section: "Workspace", title: "ศูนย์บัญชาการรวม (งาน · ธุรกิจ · การเงิน)" },
+  "/command-center": { section: "Workspace", title: "ศูนย์บัญชาการ" },
   "/brain": { section: "Workspace", title: "สมองกลคิดบท AI (PK Brain)" },
   "/affiliate": { section: "Studios", title: "ShopClip · คลิปขายของ & ปักตะกร้า" },
   "/short-film": { section: "Studios", title: "CineSeries · หนังสั้น & ซีรีส์" },
@@ -40,7 +40,7 @@ const ROUTE_TITLES: Record<string, { section: string; title: string }> = {
   "/skills-hub": { section: "Studios", title: "Director Skills · สกิลผู้กำกับ" },
   "/subtitles": { section: "Tools", title: "AutoCut & Sub · ตัดเงียบ & ซับไทย" },
   "/downloader": { section: "Tools", title: "MediaFetch · โหลดคลิป & แปลงไฟล์" },
-  "/publisher": { section: "Tools", title: "Social AutoPilot · โพสต์อัตโนมัติ (MCP)" },
+  "/publisher": { section: "Tools", title: "LINE สติ๊กเกอร์ & โพสต์อัตโนมัติ" },
   "/settings": { section: "System", title: "ตั้งค่าระบบ & API Keys" }
 };
 

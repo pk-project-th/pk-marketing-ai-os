@@ -60,9 +60,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     },
     {
       id: "command-center",
-      label: "ศูนย์บัญชาการ & แบรนด์",
+      label: "ศูนย์บัญชาการ",
       badgeVariant: "web" as const,
-      tooltip: "รวมงาน ธุรกิจ การเงิน ทางด่วนโฟลเดอร์แบรนด์ และสำรองข้อมูลไวในที่เดียว",
+      tooltip: "รวมงาน ธุรกิจ การเงิน โฟลเดอร์แบรนด์ และสำรองข้อมูลไวในที่เดียว",
       href: "/command-center",
       icon: Layers
     },
@@ -109,14 +109,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       tooltip: "เชื่อม Flow Tool ตัวที่ 3 ของคุณ (Commercial Studio): พากย์เสียง/รวม MP4 ในเว็บ + ส่งเจนวิดีโอโฆษณาใน Flow",
       href: "/commercial",
       icon: Video
-    },
-    {
-      id: "skills-hub",
-      label: "สกิลผู้กำกับพิเศษ",
-      badgeVariant: "web" as const,
-      tooltip: "สร้างในเว็บ 100%: สูตรผู้กำกับส่งมอบรถใหม่และรีวิวโชว์รูม",
-      href: "/skills-hub",
-      icon: Wand2
     }
   ];
 
@@ -139,9 +131,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     },
     {
       id: "publisher",
-      label: "โพสต์อัตโนมัติ MCP",
+      label: "LINE สติ๊กเกอร์ & โพสต์",
       badgeVariant: "web" as const,
-      tooltip: "ทำจบในเว็บ 100%: ตั้งเวลาโพสต์และส่งผ่าน MCP Webhook",
+      tooltip: "ทำจบในเว็บ 100%: สร้างสติ๊กเกอร์ LINE ด้วย AI + ตั้งเวลาโพสต์โซเชียล MCP",
       href: "/publisher",
       icon: Send
     }
