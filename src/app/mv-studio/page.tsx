@@ -166,6 +166,7 @@ export default function MVCreatorProV53Page() {
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [tapIdx, setTapIdx] = useState<number>(0);
   const [projectsOpen, setProjectsOpen] = useState<boolean>(false);
+  const { activeHandoff } = useHub();
   const [restoring, setRestoring] = useState<boolean>(true);
 
   const [buildingMV, setBuildingMV] = useState<boolean>(false);
@@ -213,6 +214,47 @@ export default function MVCreatorProV53Page() {
     setSavedProjects(nextList);
     saveStudioState(MV_STATE_KEY, { current: project, list: nextList });
   }, [project, restoring]);
+
+  // Auto-sync script & scenes from PK Brain (activeHandoff)
+  useEffect(() => {
+    if (!activeHandoff) return;
+    setProject((prev) => {
+      const nextScenes: MVSceneItem[] = Array.isArray(activeHandoff.scenes) && activeHandoff.scenes.length > 0
+        ? activeHandoff.scenes.map((sc, idx) => {
+            const dur = Number(sc.durationSec) || 5;
+            const startSec = idx * dur;
+            return {
+              sceneNumber: sc.sceneNumber || idx + 1,
+              sectionTag: idx === 0 ? "INTRO" : idx === activeHandoff.scenes.length - 1 ? "OUTRO" : "VERSE",
+              lyricLine: sc.voiceoverThai || sc.title || `ท่อนที่ ${idx + 1}`,
+              mode: idx % 2 === 0 ? "SINGING_LIPSYNC" : "STORY_ACTING",
+              angleIndex: idx % 4,
+              startSec,
+              endSec: startSec + dur,
+              durationSec: dur,
+              locationThai: "ฉากหลักตามสคริปต์",
+              actionThai: sc.title || `ช็อตที่ ${idx + 1}`,
+              visualPromptEn: sc.visualPromptEn || "",
+              motionPromptEn: sc.motionPromptEn || "Smooth Gimbal Push-In",
+              status: "pending"
+            };
+          })
+        : prev.scenes;
+
+      return {
+        ...prev,
+        songTitle: activeHandoff.title || activeHandoff.topic || prev.songTitle,
+        moodAndStoryline: activeHandoff.topic || prev.moodAndStoryline,
+        lyricsRaw:
+          Array.isArray(activeHandoff.scenes) && activeHandoff.scenes.length > 0
+            ? activeHandoff.scenes.map((s) => s.voiceoverThai).filter(Boolean).join("\n")
+            : prev.lyricsRaw,
+        aspectRatio: activeHandoff.aspectRatio === "16:9" ? "16:9" : "9:16",
+        scenes: nextScenes,
+        updatedAt: new Date().toISOString()
+      };
+    });
+  }, [activeHandoff]);
 
   const updateProject = (updates: Partial<MVProjectRecord>) => {
     setProject((prev) => ({

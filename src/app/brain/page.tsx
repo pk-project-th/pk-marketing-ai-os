@@ -297,11 +297,30 @@ export default function PKBrainPage() {
     ].join("\n\n");
   }, [currentPayload, selectedMode, politeParticle]);
 
+  const detectBestModeFromTopic = (
+    text: string,
+    fallback: OSCreationPresetMode
+  ): OSCreationPresetMode => {
+    const t = text.toLowerCase();
+    if (/(mv|เพลง|ร้องเพลง|ทำนอง|มิวสิค|คัฟเวอร์|beatverse)/.test(t)) return "MV_SONG";
+    if (/(หนังสั้น|ซีรีส์|ดราม่า|ละคร|ตอน|ep\.|cine|short\s*film)/.test(t)) return "SHORT_FILM";
+    if (/(ส่งมอบรถ|รับรถ|โชว์รูม|handover)/.test(t)) return "CAR_HANDOVER";
+    if (/(ซับ|subtitle|คาราโอเกะ|ถอดเสียง)/.test(t)) return "VIRAL_SUBTITLE";
+    if (/(โฆษณา|แบรนด์|เปิดตัว|พรีเมียม|tvc|admaster|commercial)/.test(t)) return "COMMERCIAL";
+    if (/(ปักตะกร้า|ขายของ|รีวิว|tiktok\s*shop|affiliate|shopclip|โปรโมชั่น)/.test(t)) return "AFFILIATE";
+    return fallback;
+  };
+
   const handleGenerateFromOS = async () => {
     const cleanBrief = briefInput.trim();
     if (!cleanBrief) {
       showToast(`กรุณาพิมพ์โจทย์หรือเลือกตัวอย่างโจทย์ก่อน${politeParticle}`, "info");
       return;
+    }
+
+    const resolvedMode = detectBestModeFromTopic(cleanBrief, selectedMode);
+    if (resolvedMode !== selectedMode) {
+      setSelectedMode(resolvedMode);
     }
 
     setIsGenerating(true);
@@ -799,6 +818,23 @@ export default function PKBrainPage() {
                   <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
                     &ldquo;{currentPayload.title}&rdquo; ({currentPayload.scenes.length} ช็อต)
                   </h3>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    ห้องหัวข้อที่ตรงกับบทนี้:{" "}
+                    <a
+                      href={activeModeConfig.targetHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleDirectSendToApp(
+                          activeModeConfig.targetStudioKey,
+                          activeModeConfig.targetHref,
+                          activeModeConfig.targetLabel
+                        );
+                      }}
+                      className="font-semibold text-indigo-600 dark:text-indigo-400 underline underline-offset-2 hover:text-indigo-500"
+                    >
+                      {activeModeConfig.targetLabel} ({activeModeConfig.targetHref})
+                    </a>
+                  </p>
                 </div>
                 <button
                   type="button"
