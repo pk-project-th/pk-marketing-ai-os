@@ -40,7 +40,7 @@ const ROUTE_TITLES: Record<string, { section: string; title: string }> = {
   "/skills-hub": { section: "Studios", title: "Director Skills · สกิลผู้กำกับ" },
   "/subtitles": { section: "Tools", title: "AutoCut & Sub · ตัดเงียบ & ซับไทย" },
   "/downloader": { section: "Tools", title: "MediaFetch · โหลดคลิป & แปลงไฟล์" },
-  "/publisher": { section: "Tools", title: "LINE สติ๊กเกอร์ & โพสต์อัตโนมัติ" },
+  "/publisher": { section: "Tools", title: "โพสต์อัตโนมัติ MCP" },
   "/settings": { section: "System", title: "ตั้งค่าระบบ & API Keys" }
 };
 

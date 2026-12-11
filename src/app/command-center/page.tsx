@@ -148,11 +148,25 @@ export default function CommandCenterPage() {
 
   const WORK_SYSTEMS = [
     {
-      title: "PK Studio Hub (เว็บหลัก)",
-      desc: "ศูนย์รวมคิดบท เจนภาพ พากย์เสียง ตัดซับ และเรนเดอร์ MP4 ใช้ได้ทั้ง PC และ iPhone 17",
+      title: "PK Studio Hub (หน้ารวม)",
+      desc: "ศูนย์รวมติดตามงานและยอดโพสต์ Facebook · TikTok · YouTube",
       href: "/",
       badge: "web" as const,
       icon: Sparkles
+    },
+    {
+      title: "ShopClip · ปักตะกร้าขายของ",
+      desc: "วางสตอรี่บอร์ดขายของ 9:16 & เซ็ตภาพ 4:5 แนบรูปสินค้า ตัด MP4 ในเว็บ",
+      href: "/affiliate",
+      badge: "web" as const,
+      icon: Briefcase
+    },
+    {
+      title: "CineBoard · คิดคอนเทนต์ไว",
+      desc: "คิดไอเดียและสคริปต์เร่งด่วน แล้วกดส่งต่อไปยังทุกสตูดิโอได้ทันที",
+      href: "/easy",
+      badge: "web" as const,
+      icon: Zap
     },
     {
       title: "PKFLOW Pro Film Studio",
@@ -193,8 +207,8 @@ export default function CommandCenterPage() {
       icon: Download
     },
     {
-      title: "LINE สติ๊กเกอร์ & โพสต์อัตโนมัติ",
-      desc: "สร้างสติ๊กเกอร์ LINE ด้วย AI + ตั้งเวลาโพสต์โซเชียลอัตโนมัติ (MCP)",
+      title: "โพสต์อัตโนมัติ MCP",
+      desc: "ตั้งเวลาโพสต์และส่งคลิปขึ้น Facebook · TikTok · YouTube ผ่าน Webhook",
       href: "/publisher",
       badge: "web" as const,
       icon: Bot
@@ -369,46 +383,48 @@ export default function CommandCenterPage() {
         </section>
       )}
 
-      {/* SECTION 3: ธุรกิจ (BUSINESS) */}
+      {/* SECTION 3: ธุรกิจ (BUSINESS BRANDS) */}
       {(activeTab === "all" || activeTab === "business") && (
         <section className="space-y-3">
           <h2 className="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
             <Building2 className="w-4 h-4 text-zinc-500" />
-            <span>3. หมวดธุรกิจ (ระบบขายของ & ปักตะกร้า)</span>
+            <span>3. หมวดธุรกิจ (แบรนด์ & ช่องทางขายของ)</span>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <Link
-              href="/affiliate"
-              className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] hover:border-zinc-950/20 dark:hover:border-white/20 p-5 flex flex-col justify-between gap-3 transition-all"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-950 dark:text-white">ShopClip · ปักตะกร้าขายของ</span>
-                  <CapabilityBadge variant="web" size="compact" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {folders
+              .filter((f) => f.category === "business")
+              .map((brand) => (
+                <div
+                  key={brand.id}
+                  className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-zinc-950 dark:text-white">{brand.name}</span>
+                      <CapabilityBadge variant="web" size="compact" />
+                    </div>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      พร้อมดึงไฟล์แบรนด์ไปทำคลิปปักตะกร้าหรือโฆษณา
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/affiliate"
+                      className="flex-1 h-8 px-3 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-semibold inline-flex items-center justify-center"
+                    >
+                      ทำคลิปขายของ →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handlePickFilesForFolder(brand.name)}
+                      className="h-8 px-2.5 rounded-lg bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 text-[11px] font-medium cursor-pointer"
+                    >
+                      เลือกไฟล์
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  วางสตอรี่บอร์ดขายของ 9:16 & เซ็ตภาพ 4:5 แนบรูปสินค้า + นางแบบ ตัดคลิป MP4 ในเว็บได้ทันที
-                </p>
-              </div>
-              <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">เปิดสตูดิโอปักตะกร้า →</div>
-            </Link>
-
-            <Link
-              href="/brain"
-              className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] hover:border-zinc-950/20 dark:hover:border-white/20 p-5 flex flex-col justify-between gap-3 transition-all"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-950 dark:text-white">PK Brain · คิดคอนเทนต์ธุรกิจ</span>
-                  <CapabilityBadge variant="web" size="compact" />
-                </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  คิดไอเดียแคมเปญ เขียนสคริปต์ขายของและแคปชันโซเชียล แล้วส่งต่อไปยังทุกสตูดิโอ
-                </p>
-              </div>
-              <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">เปิด PK Brain →</div>
-            </Link>
+              ))}
           </div>
         </section>
       )}

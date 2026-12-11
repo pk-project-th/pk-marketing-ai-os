@@ -165,6 +165,7 @@ export default function PKStudioOverviewDashboardPage() {
 
   const [activeAppBadges, setActiveAppBadges] = useState<Record<string, string>>({});
   const [socialPostedCount, setSocialPostedCount] = useState<number>(0);
+  const [socialPosts, setSocialPosts] = useState<Array<{ id: string; title: string; platforms: string[]; createdAt?: string }>>([]);
   const [selectedClipDetail, setSelectedClipDetail] = useState<VaultProjectItem | null>(null);
 
   useEffect(() => {
@@ -199,8 +200,9 @@ export default function PKStudioOverviewDashboardPage() {
 
         const res = await fetch("/api/social/autopost");
         const data = await res.json();
-        if (mounted && res.ok && typeof data.totalPosted === "number") {
-          setSocialPostedCount(data.totalPosted);
+        if (mounted && res.ok) {
+          if (typeof data.totalPosted === "number") setSocialPostedCount(data.totalPosted);
+          if (Array.isArray(data.posts)) setSocialPosts(data.posts);
         }
       } catch {}
     })();
@@ -325,6 +327,36 @@ export default function PKStudioOverviewDashboardPage() {
             );
           })}
         </div>
+        {/* Executive Platform Tracker: Facebook · TikTok · YouTube */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          {[
+            { id: "facebook", label: "Facebook Reels / Page", color: "text-blue-600 dark:text-blue-400" },
+            { id: "tiktok", label: "TikTok Shop / ช่องหลัก", color: "text-zinc-900 dark:text-white" },
+            { id: "youtube", label: "YouTube Shorts", color: "text-red-600 dark:text-red-400" }
+          ].map((plat) => {
+            const platPosts = socialPosts.filter((p) =>
+              Array.isArray(p.platforms) && p.platforms.some((x) => x.toLowerCase().includes(plat.id))
+            );
+            const latest = platPosts[0];
+            return (
+              <div
+                key={plat.id}
+                className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.08] flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`text-xs font-bold ${plat.color}`}>{plat.label}</span>
+                  <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-white dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08]">
+                    ลงแล้ว {platPosts.length} คลิป
+                  </span>
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                  {latest ? `ล่าสุด: ${latest.title}` : "ยังไม่มีรายการโพสต์ล่าสุด — กดโพสต์จากสตูดิโอได้เลย"}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
         {/* Universal Capability Symbol Legend Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-zinc-50/85 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.07] text-xs">
           <span className="font-semibold text-zinc-700 dark:text-zinc-200">

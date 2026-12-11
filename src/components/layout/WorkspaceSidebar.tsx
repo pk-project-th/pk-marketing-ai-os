@@ -131,9 +131,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     },
     {
       id: "publisher",
-      label: "LINE สติ๊กเกอร์ & โพสต์",
+      label: "โพสต์อัตโนมัติ MCP",
       badgeVariant: "web" as const,
-      tooltip: "ทำจบในเว็บ 100%: สร้างสติ๊กเกอร์ LINE ด้วย AI + ตั้งเวลาโพสต์โซเชียล MCP",
+      tooltip: "ทำจบในเว็บ 100%: ตั้งเวลาโพสต์และส่งผ่าน MCP Webhook",
       href: "/publisher",
       icon: Send
     }
