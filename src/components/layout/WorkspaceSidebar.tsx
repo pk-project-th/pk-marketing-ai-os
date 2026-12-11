@@ -59,6 +59,14 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       icon: LayoutDashboard
     },
     {
+      id: "command-center",
+      label: "ศูนย์บัญชาการ & แบรนด์",
+      badgeVariant: "web" as const,
+      tooltip: "รวมงาน ธุรกิจ การเงิน ทางด่วนโฟลเดอร์แบรนด์ และสำรองข้อมูลไวในที่เดียว",
+      href: "/command-center",
+      icon: Layers
+    },
+    {
       id: "brain",
       label: "สมองกลคิดบท AI",
       badgeVariant: "web" as const,

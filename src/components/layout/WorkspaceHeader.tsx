@@ -31,6 +31,7 @@ interface WorkspaceHeaderProps {
 
 const ROUTE_TITLES: Record<string, { section: string; title: string }> = {
   "/": { section: "Workspace", title: "ภาพรวมสตูดิโอ" },
+  "/command-center": { section: "Workspace", title: "ศูนย์บัญชาการรวม (งาน · ธุรกิจ · การเงิน)" },
   "/brain": { section: "Workspace", title: "สมองกลคิดบท AI (PK Brain)" },
   "/affiliate": { section: "Studios", title: "ShopClip · คลิปขายของ & ปักตะกร้า" },
   "/short-film": { section: "Studios", title: "CineSeries · หนังสั้น & ซีรีส์" },
