@@ -40,6 +40,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { useBrand } from "@/context/BrandContext";
+import { useHub } from "@/context/HubContext";
 import { ContentIdea } from "@/types";
 import { SceneData, ReferenceAssetGuide } from "@/app/api/ai/commercial/route";
 import { StudioClipMonitorAndSocialBar } from "@/components/hub/StudioClipMonitorAndSocialBar";
@@ -285,6 +286,7 @@ function CommercialStudioContent() {
   const autoGenParam = searchParams.get("autoGen") === "true";
 
   const { activeBrand, selectedBrandData } = useBrand();
+  const { activeHandoff } = useHub();
 
   // Ideas Integration State
   const [availableIdeas, setAvailableIdeas] = useState<ContentIdea[]>([]);
@@ -314,6 +316,39 @@ function CommercialStudioContent() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [masterDirectiveV3, setMasterDirectiveV3] = useState<string>("");
   const [scenes, setScenes] = useState<SceneData[]>([]);
+
+  // Auto-sync incoming script & scenes from PK Brain / ShopClip via activeHandoff
+  useEffect(() => {
+    if (!activeHandoff) return;
+    if (activeHandoff.targetDept && !activeHandoff.targetDept.includes("commercial")) return;
+    if (activeHandoff.title || activeHandoff.topic) {
+      setProductName(activeHandoff.productInfo?.productName || activeHandoff.title || activeHandoff.topic);
+    }
+    if (activeHandoff.productInfo?.price) {
+      setProductPrice(activeHandoff.productInfo.price);
+    }
+    if (activeHandoff.aspectRatio === "9:16" || activeHandoff.aspectRatio === "16:9") {
+      setAspectRatio(activeHandoff.aspectRatio);
+    }
+    if (Array.isArray(activeHandoff.scenes) && activeHandoff.scenes.length > 0) {
+      setScenes(
+        activeHandoff.scenes.map((sc, idx) => ({
+          id: `handoff-scene-${sc.sceneNumber || idx + 1}`,
+          sceneNumber: sc.sceneNumber || idx + 1,
+          shotType: sc.title || `Scene ${idx + 1}`,
+          durationSec: Number(sc.durationSec) || 5,
+          timecode: sc.timecode || `00:${String(idx * 5).padStart(2, "0")}`,
+          visualPromptEn: sc.visualPromptEn || "",
+          thaiVoiceover: sc.voiceoverThai || "",
+          onScreenTextTh: sc.onScreenText || "",
+          cameraMovement: sc.motionPromptEn || "Smooth cinematic dolly",
+          audioSfx: "Ambient studio",
+          status: "READY" as const
+        }))
+      );
+      setSceneCount(activeHandoff.scenes.length);
+    }
+  }, [activeHandoff]);
   const [referenceGuides, setReferenceGuides] = useState<ReferenceAssetGuide[]>([]);
   const [activePipelineTab, setActivePipelineTab] = useState<"phase1_stills" | "phase2_motion" | "all">("all");
   
