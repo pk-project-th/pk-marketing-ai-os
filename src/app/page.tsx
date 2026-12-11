@@ -167,6 +167,26 @@ export default function PKStudioOverviewDashboardPage() {
   const [socialPostedCount, setSocialPostedCount] = useState<number>(0);
   const [socialPosts, setSocialPosts] = useState<Array<{ id: string; title: string; platforms: string[]; createdAt?: string }>>([]);
   const [selectedClipDetail, setSelectedClipDetail] = useState<VaultProjectItem | null>(null);
+  const [platformViews, setPlatformViews] = useState<Record<string, { views: string; delta: string }>>({
+    facebook: { views: "0", delta: "+0" },
+    tiktok: { views: "0", delta: "+0" },
+    youtube: { views: "0", delta: "+0" }
+  });
+  const [editingViewsPlat, setEditingViewsPlat] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("pk_studio_platform_views_v1");
+      if (saved) setPlatformViews(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  const savePlatformViews = (next: Record<string, { views: string; delta: string }>) => {
+    setPlatformViews(next);
+    try {
+      localStorage.setItem("pk_studio_platform_views_v1", JSON.stringify(next));
+    } catch {}
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -327,7 +347,7 @@ export default function PKStudioOverviewDashboardPage() {
             );
           })}
         </div>
-        {/* Executive Platform Tracker: Facebook · TikTok · YouTube */}
+        {/* Executive Platform Tracker: Facebook · TikTok · YouTube (Clips + Views + Growth) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           {[
             { id: "facebook", label: "Facebook Reels / Page", color: "text-blue-600 dark:text-blue-400" },
@@ -338,10 +358,12 @@ export default function PKStudioOverviewDashboardPage() {
               Array.isArray(p.platforms) && p.platforms.some((x) => x.toLowerCase().includes(plat.id))
             );
             const latest = platPosts[0];
+            const stat = platformViews[plat.id] || { views: "0", delta: "+0" };
+            const isEditing = editingViewsPlat === plat.id;
             return (
               <div
                 key={plat.id}
-                className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.08] flex flex-col justify-between gap-2"
+                className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-white/[0.03] border border-zinc-950/[0.06] dark:border-white/[0.08] flex flex-col justify-between gap-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-bold ${plat.color}`}>{plat.label}</span>
@@ -349,8 +371,65 @@ export default function PKStudioOverviewDashboardPage() {
                     ลงแล้ว {platPosts.length} คลิป
                   </span>
                 </div>
+
+                {isEditing ? (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      type="text"
+                      value={stat.views}
+                      onChange={(e) =>
+                        savePlatformViews({
+                          ...platformViews,
+                          [plat.id]: { ...stat, views: e.target.value }
+                        })
+                      }
+                      placeholder="ยอดวิว เช่น 125K"
+                      className="px-2 py-1 rounded text-xs"
+                    />
+                    <div className="flex gap-1">
+                      <input
+                        type="text"
+                        value={stat.delta}
+                        onChange={(e) =>
+                          savePlatformViews({
+                            ...platformViews,
+                            [plat.id]: { ...stat, delta: e.target.value }
+                          })
+                        }
+                        placeholder="+12%"
+                        className="w-full px-2 py-1 rounded text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEditingViewsPlat(null)}
+                        className="px-2 py-1 rounded bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-semibold cursor-pointer"
+                      >
+                        ✓
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-lg font-bold tracking-tight text-zinc-950 dark:text-white">
+                        {stat.views} <span className="text-[11px] font-normal text-zinc-500">วิว</span>
+                      </span>
+                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        {stat.delta}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditingViewsPlat(plat.id)}
+                      className="text-[10.5px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white underline cursor-pointer"
+                    >
+                      อัปเดตยอดวิว
+                    </button>
+                  </div>
+                )}
+
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                  {latest ? `ล่าสุด: ${latest.title}` : "ยังไม่มีรายการโพสต์ล่าสุด — กดโพสต์จากสตูดิโอได้เลย"}
+                  {latest ? `ล่าสุด: ${latest.title}` : "ยังไม่มีรายการโพสต์ล่าสุด"}
                 </div>
               </div>
             );

@@ -62,9 +62,17 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       id: "command-center",
       label: "ศูนย์บัญชาการ",
       badgeVariant: "web" as const,
-      tooltip: "รวมงาน ธุรกิจ การเงิน โฟลเดอร์แบรนด์ และสำรองข้อมูลไวในที่เดียว",
+      tooltip: "รวมงาน ธุรกิจ และสำรองข้อมูลไวในที่เดียว",
       href: "/command-center",
       icon: Layers
+    },
+    {
+      id: "folders",
+      label: "โฟลเดอร์แบรนด์",
+      badgeVariant: "web" as const,
+      tooltip: "ทางด่วนเลือกไฟล์จากโฟลเดอร์แบรนด์ & เพิ่มโฟลเดอร์ใหม่",
+      href: "/command-center?tab=folders",
+      icon: FolderOpen
     },
     {
       id: "brain",

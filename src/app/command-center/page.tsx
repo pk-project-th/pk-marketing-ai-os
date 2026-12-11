@@ -28,7 +28,7 @@ import { useHub } from "@/context/HubContext";
 import { useToast } from "@/components/ui/ToastProvider";
 import { CapabilityBadge } from "@/components/ui/CapabilityBadge";
 
-type CategoryTab = "all" | "work" | "tools" | "business" | "folders" | "finance";
+type CategoryTab = "all" | "work" | "tools" | "business" | "folders";
 
 interface BrandFolderItem {
   id: string;
@@ -54,6 +54,16 @@ export default function CommandCenterPage() {
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get("tab") as CategoryTab | null;
+      if (t && ["all", "work", "tools", "business", "folders"].includes(t)) {
+        setActiveTab(t);
+      }
+    }
+  }, []);
   const [folders, setFolders] = useState<BrandFolderItem[]>(DEFAULT_BRAND_FOLDERS);
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderCategory, setNewFolderCategory] = useState<"work" | "business" | "finance">("business");
@@ -283,8 +293,7 @@ export default function CommandCenterPage() {
             { id: "work" as const, label: "การทำงาน", icon: Briefcase },
             { id: "tools" as const, label: "Tools", icon: Wrench },
             { id: "business" as const, label: "ธุรกิจ", icon: Building2 },
-            { id: "folders" as const, label: "โฟลเดอร์", icon: FolderOpen },
-            { id: "finance" as const, label: "การเงิน", icon: Wallet }
+            { id: "folders" as const, label: "โฟลเดอร์", icon: FolderOpen }
           ].map((tab) => {
             const TabIcon = tab.icon;
             const active = activeTab === tab.id;
@@ -583,45 +592,6 @@ export default function CommandCenterPage() {
         </section>
       )}
 
-      {/* SECTION 5: การเงิน (FINANCE) */}
-      {(activeTab === "all" || activeTab === "finance") && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
-            <Wallet className="w-4 h-4 text-zinc-500" />
-            <span>5. หมวดการเงิน (Finance & Cashflow OS)</span>
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {FINANCE_SYSTEMS.map((fin) => (
-              <div
-                key={fin.title}
-                className="pk-glass-card rounded-2xl bg-white dark:bg-[#121215] border border-zinc-950/[0.065] dark:border-white/[0.08] p-5 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>{fin.status}</span>
-                    </span>
-                    <span className="text-[10px] font-mono text-zinc-400">Cloudflare Pages</span>
-                  </div>
-                  <h3 className="text-base font-bold text-zinc-950 dark:text-white">{fin.title}</h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{fin.desc}</p>
-                </div>
-                <a
-                  href={fin.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[40px] px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 self-start"
-                >
-                  <span>เปิดพอร์ตการเงิน PK</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
