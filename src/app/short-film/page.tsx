@@ -118,6 +118,7 @@ export interface PKFlowShot {
 export interface PKFlowProject {
   id: string;
   title: string;
+  posterUrl?: string;
   brief: string;
   region: "thai" | "western";
   aspectRatio: "9:16" | "16:9";
@@ -167,6 +168,7 @@ export default function PKFlowProFilmStudioPage() {
     batchVoices: false
   });
   const [entityBusyId, setEntityBusyId] = useState<string | null>(null);
+  const [busyPosterId, setBusyPosterId] = useState<string | null>(null);
   const [shotImgBusyId, setShotImgBusyId] = useState<string | null>(null);
   const [shotTtsBusyId, setShotTtsBusyId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -584,8 +586,176 @@ export default function PKFlowProFilmStudioPage() {
     updatedAt: project.updatedAt
   };
 
+  const handleGeneratePoster = async (targetProj: PKFlowProject = project) => {
+    setBusyPosterId(targetProj.id);
+    try {
+      const styleTag =
+        STYLE_OPTIONS.find((s) => s.id === (targetProj as { styleId?: string }).styleId)?.promptTag ||
+        "Dramatic Thai cinema movie poster";
+      const prompt = `Vertical 2:3 movie poster key art for Thai drama/short film titled "${targetProj.title}". Story: ${targetProj.brief || targetProj.title}. ${styleTag}, dramatic rim lighting, expressive characters, rich cinematic composition, high contrast, ultra detailed 8k`;
+      const res = await fetch("/api/ai/image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, aspectRatio: "9:16" })
+      });
+      const data = await res.json();
+      if (res.ok && data.imageUrl) {
+        if (targetProj.id === project.id) {
+          updateProject({ posterUrl: data.imageUrl });
+        } else {
+          setSavedProjects((prev) =>
+            prev.map((p) => (p.id === targetProj.id ? { ...p, posterUrl: data.imageUrl } : p))
+          );
+        }
+        showToast(`สร้างหน้าปกโปสเตอร์ "${targetProj.title}" สำเร็จ!`, "success");
+      } else {
+        showToast(data.error || "สร้างหน้าปกไม่สำเร็จ", "error");
+      }
+    } catch {
+      showToast("เกิดข้อผิดพลาดระหว่างสร้างหน้าปก", "error");
+    } finally {
+      setBusyPosterId(null);
+    }
+  };
+
   return (
     <div className="space-y-6 pb-16">
+      {/* =====================================================================
+          0. MOVIE POSTER SHELF (NETFLIX / DRAMA AI STYLE)
+      ===================================================================== */}
+      <section className="rounded-3xl bg-[#0D1017] text-white border border-white/10 p-4 sm:p-5 shadow-xl">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Film className="w-4 h-4 text-amber-400" />
+            <h2 className="text-sm font-extrabold tracking-tight">
+              ละครคุณธรรม &amp; หนังสั้น AI
+            </h2>
+            <span className="text-xs font-mono text-zinc-400">
+              {savedProjects.length} เรื่อง
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleGeneratePoster(project)}
+            disabled={busyPosterId === project.id}
+            className="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
+          >
+            {busyPosterId === project.id ? (
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <ImageIcon className="w-3.5 h-3.5" />
+            )}
+            <span>{busyPosterId === project.id ? "กำลังเจนปก..." : "🎨 เจนหน้าปกเรื่องนี้"}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+          {/* Card 1: Create New Movie AI */}
+          <button
+            type="button"
+            onClick={() => {
+              const fresh = createBlankProject(savedProjects.length + 1);
+              setProject(fresh);
+              setActiveEpisode(1);
+              showToast("เริ่มเรื่องใหม่เรียบร้อย!", "success");
+            }}
+            className="group rounded-2xl bg-[#141824] border border-dashed border-white/20 hover:border-amber-400/70 p-2.5 text-left transition flex flex-col cursor-pointer"
+          >
+            <div className="aspect-[2/3] w-full rounded-xl bg-[#0B0D13] flex flex-col items-center justify-center gap-2 border border-white/5 group-hover:bg-amber-400/5 transition">
+              <div className="w-10 h-10 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg shadow-amber-500/30 group-hover:scale-110 transition">
+                <Plus className="w-5 h-5" />
+              </div>
+            </div>
+            <div className="pt-2.5 px-0.5">
+              <p className="text-xs font-extrabold text-amber-400 truncate">สร้างหนัง AI</p>
+              <p className="text-[10.5px] text-zinc-400 mt-0.5">เริ่มเรื่องใหม่</p>
+            </div>
+          </button>
+
+          {/* Saved Movie Posters */}
+          {savedProjects.map((proj) => {
+            const isActive = proj.id === project.id;
+            const hasScript = proj.shots.length > 0 || proj.brief.trim().length > 0;
+            const thumb =
+              proj.posterUrl ||
+              proj.shots.find((s) => s.imageUrl)?.imageUrl ||
+              proj.entities.find((e) => e.imageUrl)?.imageUrl;
+
+            return (
+              <div
+                key={proj.id}
+                onClick={() => {
+                  setProject(proj);
+                  showToast(`เปิดเรื่อง "${proj.title}" แล้ว`, "info");
+                }}
+                className={`group relative rounded-2xl bg-[#141824] p-2 transition cursor-pointer flex flex-col ${
+                  isActive
+                    ? "ring-2 ring-amber-400 shadow-lg shadow-amber-500/20"
+                    : "border border-white/10 hover:border-white/30"
+                }`}
+              >
+                <div className="relative aspect-[2/3] w-full rounded-xl overflow-hidden bg-gradient-to-br from-slate-800 via-zinc-900 to-black">
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={proj.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-b from-amber-500/15 via-slate-900 to-black">
+                      <Film className="w-7 h-7 text-amber-400/70 mb-2" />
+                      <span className="text-xs font-black text-white/90 line-clamp-3 leading-snug">
+                        {proj.title}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Top Left Status Pill */}
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 flex items-center gap-1.5">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        hasScript ? "bg-emerald-400" : "bg-amber-400"
+                      }`}
+                    />
+                    <span className="text-[10px] font-bold text-white">
+                      {hasScript ? "มีบทแล้ว" : "ร่างพล็อต"}
+                    </span>
+                  </div>
+
+                  {/* Top Right Quick Generate Poster */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleGeneratePoster(proj);
+                    }}
+                    title="สร้างหน้าปกโปสเตอร์ AI"
+                    className="absolute top-2 right-2 px-1.5 py-1 rounded-lg bg-black/75 hover:bg-amber-400 hover:text-black text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                  >
+                    {busyPosterId === proj.id ? "..." : "🎨 ปก"}
+                  </button>
+
+                  {/* Bottom Poster Title Overlay */}
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-2.5 pt-8">
+                    <p className="text-xs font-black text-white leading-tight line-clamp-2 drop-shadow">
+                      {proj.title}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card Footer */}
+                <div className="pt-2.5 px-0.5">
+                  <p className="text-xs font-bold text-zinc-100 truncate">{proj.title}</p>
+                  <p className="text-[10px] text-emerald-400 mt-0.5 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                    <span>ออนไลน์ · {proj.shots.length} ช็อต</span>
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
       {/* Universal Studio Clip Counter, In-Web Video Monitor & Social Auto-Post Bar */}
       <StudioClipMonitorAndSocialBar
         studioId="short-film"
